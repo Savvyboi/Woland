@@ -68,6 +68,12 @@ jobs:
         continue-on-error: true
         run: python -m woland recheck --budget 20
 
+      # Pages whose text came out missing or as the site's boilerplate (InoSMI until December 2026), read again
+      # (woland/reread.py); their new snippets are translated the next night.
+      - name: Read again pages whose text came out wrong
+        continue-on-error: true
+        run: python -m woland reread --outlets inosmi --budget 25
+
       - name: Commit new articles
         run: bash .github/commit-data.sh "Collect $(date -u +%Y-%m-%d)"
 

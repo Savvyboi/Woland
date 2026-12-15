@@ -422,3 +422,27 @@ def test_the_opening_paragraph_is_not_the_headline_repeated():
     title = "Эксперт Созонова: как выбрать художественную студию для ребёнка"
     body = f"{title}\nПри выборе художественной студии для ребёнка родителям следует смотреть не только на программу.\n"
     assert first_paragraph(body, title).startswith("При выборе художественной студии")
+
+
+# ── a pop-up dialog is not the article (InoSMI's rules for commenters, December 2026) ──────────────────────────
+RULES = " ".join(f"Пользователь обязуется соблюдать правило номер {i} и высказываться уважительно по отношению "
+                 f"к другим участникам дискуссии, читателям и лицам, фигурирующим в материалах." for i in range(12))
+BLOCKS_PAGE = """<html><head><meta property="og:title" content="Чем поливать елку">
+<meta property="article:published_time" content="2026-12-14T10:00:00+03:00"></head><body>
+<div class="layout"><div class="article__body js-mediator-article">
+<div class="article__block" data-type="text"><div class="article__text">Специалисты отвечают просто: лучшее,
+что можно налить в подставку, это обычная вода из-под крана.</div></div>
+<div class="article__block" data-type="banner"><div class="banner">Реклама</div></div>
+<div class="article__block" data-type="text"><div class="article__text">Ни один специальный состав не заменит
+чистой воды, подчеркивают ученые ассоциации.</div></div>
+<div class="article__block" data-type="article"><a href="/x">Читайте также: другое</a></div>
+<div class="article__block" data-type="text"><div class="article__text">Елку нужно поливать ежедневно,
+особенно в первую неделю, когда она впитывает больше всего.</div></div>
+</div></div>
+<div class="modal modalLayer"><div class="modal__content modal__comments-rules"><div class="modal__main-content">
+<p>""" + RULES + """</p></div></div></div></body></html>"""
+
+
+def test_the_rules_in_a_pop_up_are_not_taken_for_the_text():
+    body = extract(BLOCKS_PAGE, "https://inosmi.ru/20261214/elka-1.html")["body"]
+    assert "обязуется" not in body and "поливать ежедневно" in body
