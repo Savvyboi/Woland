@@ -4,6 +4,7 @@
   poll      hourly read of short-lived feeds (TASS, Gazeta.ru, Zvezda, Kremlin)
   backfill  collect an explicit date range
   recheck   ask again for a sample of the last week's pages, to notice articles taken down (vanish.py)
+  reread    read again the pages whose text came out missing or as the site's boilerplate (reread.py)
   translate add missing English translations (headlines, leads, snippets of body matches)
   build     build the static website into _site/
   budget    how big the built site is, against GitHub Pages' 1 GB (fails above 920 MB)
@@ -66,6 +67,10 @@ def main(argv=None):
     p.add_argument("--outlets", help="comma-separated outlet ids (default: all enabled)")
     p.add_argument("--sample", type=int, default=100, help="pages asked for again per outlet")
     p.add_argument("--workers", type=int, default=24, help="outlets checked at the same time")
+    p.add_argument("--budget", type=float, help="stop after this many minutes")
+    p.add_argument("--dry-run", action="store_true", help="do not write anything")
+    p = sub.add_parser("reread")
+    p.add_argument("--outlets", help="comma-separated outlet ids (default: all enabled)")
     p.add_argument("--budget", type=float, help="stop after this many minutes")
     p.add_argument("--dry-run", action="store_true", help="do not write anything")
     p = sub.add_parser("translate")
@@ -151,6 +156,16 @@ def main(argv=None):
             flag = f" ⚠ {v.get('stopped') or v.get('error')}" if v.get("stopped") or v.get("error") else ""
             print(f"  {oid:11} {v.get('asked', 0):4} asked {v.get('missing', 0):3} missing once "
                   f"{v.get('gone', 0):3} gone{flag}")
+        return 0
+
+    if a.cmd == "reread":
+        from .reread import reread
+        summary = reread(_outlets(a.outlets), budget_minutes=a.budget, dry_run=a.dry_run)
+        print(f"reread: {sum(v.get('fixed', 0) for v in summary['outlets'].values())} texts read again "
+              f"in {summary['seconds']}s")
+        for oid, v in sorted(summary["outlets"].items()):
+            flag = f" ⚠ {v.get('stopped') or v.get('error')}" if v.get("stopped") or v.get("error") else ""
+            print(f"  {oid:11} {v.get('wrong', 0):5} wrong {v.get('asked', 0):5} asked {v.get('fixed', 0):5} fixed{flag}")
         return 0
 
     if a.cmd == "translate":

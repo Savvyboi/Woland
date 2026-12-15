@@ -136,6 +136,22 @@ def first_paragraph(body: str, title: str = "") -> str:
     return ""
 
 
+# Pop-up dialogs are never the article. Rossiya Segodnya's sites (RIA, InoSMI, Ukraina.ru…) hide their rules for
+# commenters in one, and on InoSMI, whose texts come in many short blocks between banners, trafilatura took
+# those rules for the article on about a quarter of its pages (or, once it had seen them often in one run,
+# deduplicated them away and kept nothing), until December 2026.
+_DIALOGS = ('//*[contains(concat(" ", normalize-space(@class), " "), " modal ") or @role="dialog" '
+            'or @aria-modal="true"]')
+
+
+def _without_dialogs(html: str, doc) -> str:
+    dialogs = doc.xpath(_DIALOGS)
+    for d in dialogs:
+        if d.getparent() is not None:
+            d.drop_tree()
+    return lxml.html.tostring(doc, encoding="unicode") if dialogs else html
+
+
 def body_text(html: str, url: str, ld: dict) -> str:
     text = ""
     if trafilatura is not None:
@@ -198,7 +214,7 @@ def extract(html: str, url: str, headline: str = "meta") -> dict:
             tags = [clean(k) for k in re.split(r"[,;]", kw)]
     tags = [t for t in dict.fromkeys(tags) if t and len(t) < 60][:8]
 
-    body = body_text(html, url, ld)
+    body = body_text(_without_dialogs(html, doc), url, ld)  # (the last use of doc: it is changed)
     return {
         "title": title,
         "lead": lead or clean_lead(first_paragraph(body, title)),  # no summary of its own: the opening paragraph

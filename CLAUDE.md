@@ -6,7 +6,7 @@ Pages publishes. Read `README.md` for how it works and **`TODO.md` for the open 
 
 ## Layout
 
-- `woland/` — collector and site builder (`python -m woland collect | poll | backfill | translate | build | probe | check | mtcheck | reindex | sample`)
+- `woland/` — collector and site builder (`python -m woland collect | poll | backfill | recheck | reread | translate | build | probe | check | mtcheck | reindex | sample`)
 - `config/outlets.yaml` — the outlets and how each is read (all options documented at the top);
   `config/lexicon.yaml` — framings and topics, with contexts and exclusions; `config/glossary.yaml` —
   corrections to the machine translation, applied at build time; `config/feeds.yaml` — saved searches published
