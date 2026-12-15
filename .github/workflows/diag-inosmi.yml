@@ -1,4 +1,4 @@
-# Temporary: fetch a few InoSMI pages whose body texts came out empty, to see why. Remove before merging.
+# Temporary (run 2): fetch a few InoSMI pages whose body texts came out empty, to see why. Remove before merging.
 name: Diagnose InoSMI bodies
 on:
   push:
@@ -40,6 +40,10 @@ jobs:
               open(f"pages/{i}.html", "w", encoding="utf-8").write(r.text or "")
               info = extract(r.text, u) if r.ok else {}
               print(i, u, r.status, len(r.content), "words:", len((info.get("body") or "").split()))
+              if i in (0, 3, 4, 6):
+                  import gzip, base64
+                  b = base64.b64encode(gzip.compress((r.text or "").encode())).decode()
+                  print(f"PAGE{i}:" + b)
           PY
       - uses: actions/upload-artifact@v5
         with:
