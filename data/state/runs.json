@@ -1,433 +1,5 @@
 [
  {
-  "at": "2026-11-07T07:11:49Z",
-  "lexicon": "6ffff3b0",
-  "mode": "daily",
-  "outlets": {
-   "aif": {
-    "aborted": "",
-    "errors": [],
-    "new": 318,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 327,
-    "seconds": 408.3,
-    "stats": {
-     "known": 1754,
-     "not_article": 12,
-     "other_day": 1,
-     "out_of_range": 2,
-     "skipped": 18,
-     "stored": 318,
-     "to_fetch": 320
-    },
-    "translated": 318
-   },
-   "gazeta": {
-    "aborted": "",
-    "errors": [],
-    "new": 530,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 616,
-    "seconds": 585.0,
-    "stats": {
-     "duplicate": 1,
-     "known": 3042,
-     "not_article": 3,
-     "stored": 530,
-     "to_fetch": 530
-    },
-    "translated": 530
-   },
-   "inosmi": {
-    "aborted": "",
-    "errors": [],
-    "new": 32,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 39,
-    "seconds": 69.2,
-    "stats": {
-     "known": 211,
-     "stored": 32,
-     "to_fetch": 32
-    },
-    "translated": 32
-   },
-   "iz": {
-    "aborted": "",
-    "errors": [],
-    "new": 376,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 381,
-    "seconds": 415.4,
-    "stats": {
-     "known": 2154,
-     "stored": 376,
-     "to_fetch": 376
-    },
-    "translated": 376
-   },
-   "kp": {
-    "aborted": "",
-    "errors": [
-     "wayback: wayback www.kp.ru/online/news/7254: RetryError: HTTPSConnectionPool(host='web.archive.org', port=443): Max retries exceeded with url: /cdx/search/cdx?output=json&fl=original%2Ctimestamp&filter=statuscode%3A200&url=www.kp.ru%2Fonline%2Fnews%2F7254&matchType=prefix&collapse=urlkey&limit=20000 (Caused by ResponseError('too many 503 error"
-    ],
-    "new": 299,
-    "range": [
-     "2026-10-05",
-     "2026-11-07"
-    ],
-    "requests": 308,
-    "seconds": 440.6,
-    "stats": {
-     "fail_network": 1,
-     "known": 1112,
-     "not_article": 564,
-     "stored": 299,
-     "to_fetch": 300,
-     "to_upgrade": 1
-    },
-    "translated": 299
-   },
-   "kremlin": {
-    "aborted": "",
-    "errors": [],
-    "new": 0,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 1,
-    "seconds": 12.6,
-    "stats": {
-     "known": 17,
-     "not_article": 3,
-     "to_fetch": 0
-    },
-    "translated": 0
-   },
-   "kremlin-en": {
-    "aborted": "",
-    "errors": [],
-    "new": 0,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 1,
-    "seconds": 3.8,
-    "stats": {
-     "known": 16,
-     "not_article": 4,
-     "to_fetch": 0
-    },
-    "translated": 0
-   },
-   "lenta": {
-    "aborted": "",
-    "errors": [],
-    "new": 578,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 699,
-    "seconds": 602.2,
-    "stats": {
-     "known": 2666,
-     "not_article": 113,
-     "stored": 578,
-     "to_fetch": 578
-    },
-    "translated": 578
-   },
-   "life": {
-    "aborted": "",
-    "errors": [],
-    "new": 548,
-    "range": [
-     "2026-10-31",
-     "2026-11-07"
-    ],
-    "requests": 550,
-    "seconds": 461.2,
-    "stats": {
-     "known": 3932,
-     "not_article": 15,
-     "stored": 548,
-     "to_fetch": 548
-    },
-    "translated": 548
-   },
-   "mk": {
-    "aborted": "",
-    "errors": [],
-    "new": 484,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 506,
-    "seconds": 2366.7,
-    "stats": {
-     "known": 2631,
-     "not_article": 1,
-     "stored": 484,
-     "to_fetch": 484
-    },
-    "translated": 484
-   },
-   "pnp": {
-    "aborted": "",
-    "errors": [],
-    "new": 106,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 109,
-    "seconds": 101.9,
-    "stats": {
-     "known": 401,
-     "not_article": 8,
-     "stored": 106,
-     "to_fetch": 106
-    },
-    "translated": 106
-   },
-   "regnum": {
-    "aborted": "",
-    "errors": [],
-    "new": 22,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 1,
-    "seconds": 11.9,
-    "stats": {
-     "known": 184,
-     "not_article": 2,
-     "stored": 22,
-     "to_fetch": 22
-    },
-    "translated": 22
-   },
-   "rg": {
-    "aborted": "",
-    "errors": [],
-    "new": 174,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 182,
-    "seconds": 350.0,
-    "stats": {
-     "known": 2619,
-     "not_article": 141,
-     "stored": 174,
-     "to_fetch": 174
-    },
-    "translated": 174
-   },
-   "ria": {
-    "aborted": "",
-    "errors": [],
-    "new": 771,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 778,
-    "seconds": 791.0,
-    "stats": {
-     "known": 4054,
-     "stored": 771,
-     "to_fetch": 771
-    },
-    "translated": 771
-   },
-   "rt": {
-    "aborted": "",
-    "errors": [],
-    "new": 36,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 37,
-    "seconds": 46.5,
-    "stats": {
-     "known": 151,
-     "not_article": 38,
-     "stored": 36,
-     "to_fetch": 36
-    },
-    "translated": 0
-   },
-   "rt-ru": {
-    "aborted": "",
-    "errors": [],
-    "new": 454,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 458,
-    "seconds": 472.2,
-    "stats": {
-     "known": 2037,
-     "not_article": 40,
-     "stored": 454,
-     "to_fetch": 454
-    },
-    "translated": 454
-   },
-   "sputnik": {
-    "aborted": "",
-    "errors": [
-     "sitemap: https://sputnikglobe.com/sitemap_article.xml?date_start=20260923&date_end=20260923: ConnectTimeout: HTTPSConnectionPool(host='sputnikglobe.com', port=443): Max retries exceeded with url: /sitemap_article.xml?date_start=20260923&date_end=20260923 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sputnikglobe.com', port=443) at 0x7fa2fe053950>, 'Connection to sputnikglobe.com tim"
-    ],
-    "new": 15,
-    "range": [
-     "2026-09-23",
-     "2026-11-07"
-    ],
-    "requests": 19,
-    "seconds": 486.2,
-    "stats": {
-     "fail_network": 2,
-     "known": 873,
-     "not_article": 36,
-     "stored": 15,
-     "to_fetch": 17
-    },
-    "translated": 0
-   },
-   "tass": {
-    "aborted": "",
-    "errors": [
-     "rss: https://tass.ru/rss/yandex.xml: bot check"
-    ],
-    "new": 112,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 9,
-    "seconds": 23.7,
-    "stats": {
-     "known": 495,
-     "stored": 112,
-     "to_fetch": 112
-    },
-    "translated": 112
-   },
-   "tass-en": {
-    "aborted": "",
-    "errors": [],
-    "new": 11,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 16,
-    "seconds": 25.9,
-    "stats": {
-     "known": 636,
-     "stored": 11,
-     "to_fetch": 11
-    },
-    "translated": 0
-   },
-   "tsargrad": {
-    "aborted": "",
-    "errors": [],
-    "new": 935,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 974,
-    "seconds": 727.7,
-    "stats": {
-     "fail_404": 38,
-     "known": 4268,
-     "not_article": 136,
-     "skipped": 72,
-     "stored": 935,
-     "to_fetch": 973
-    },
-    "translated": 935
-   },
-   "ukraina": {
-    "aborted": "",
-    "errors": [],
-    "new": 50,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 57,
-    "seconds": 75.5,
-    "stats": {
-     "known": 336,
-     "stored": 50,
-     "to_fetch": 50
-    },
-    "translated": 50
-   },
-   "vesti": {
-    "aborted": "",
-    "errors": [],
-    "new": 523,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 524,
-    "seconds": 540.4,
-    "stats": {
-     "known": 234,
-     "not_article": 1,
-     "stored": 523,
-     "to_fetch": 523
-    },
-    "translated": 523
-   },
-   "zvezda": {
-    "aborted": "",
-    "errors": [],
-    "new": 17,
-    "range": [
-     "2026-11-01",
-     "2026-11-07"
-    ],
-    "requests": 19,
-    "seconds": 40.3,
-    "stats": {
-     "known": 83,
-     "stored": 17,
-     "to_fetch": 17
-    },
-    "translated": 17
-   }
-  },
-  "seconds": 2371
- },
- {
   "at": "2026-11-08T07:21:47Z",
   "lexicon": "6ffff3b0",
   "mode": "daily",
@@ -23861,5 +23433,431 @@
    }
   },
   "seconds": 30
+ },
+ {
+  "at": "2026-12-18T06:37:05Z",
+  "lexicon": "6ffff3b0",
+  "mode": "daily",
+  "outlets": {
+   "aif": {
+    "aborted": "",
+    "errors": [],
+    "new": 425,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 435,
+    "seconds": 307.6,
+    "stats": {
+     "known": 1777,
+     "not_article": 15,
+     "out_of_range": 3,
+     "skipped": 2,
+     "stored": 425,
+     "to_fetch": 428
+    },
+    "translated": 425
+   },
+   "gazeta": {
+    "aborted": "",
+    "errors": [],
+    "new": 642,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 729,
+    "rewritten": 1,
+    "seconds": 528.3,
+    "stats": {
+     "known": 3037,
+     "not_article": 3,
+     "stored": 642,
+     "to_fetch": 642
+    },
+    "translated": 642
+   },
+   "inosmi": {
+    "aborted": "",
+    "errors": [],
+    "new": 38,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 45,
+    "seconds": 39.1,
+    "stats": {
+     "known": 206,
+     "stored": 38,
+     "to_fetch": 38
+    },
+    "translated": 38
+   },
+   "iz": {
+    "aborted": "",
+    "errors": [],
+    "new": 459,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 464,
+    "seconds": 321.1,
+    "stats": {
+     "known": 2160,
+     "stored": 459,
+     "to_fetch": 459
+    },
+    "translated": 459
+   },
+   "kp": {
+    "aborted": "",
+    "errors": [
+     "wayback: walk anchor https://www.kp.ru/sitemap/news_02.xml: no ids under www.kp.ru/online/news/"
+    ],
+    "new": 0,
+    "range": [
+     "2026-12-08",
+     "2026-12-18"
+    ],
+    "requests": 2,
+    "seconds": 2.4,
+    "stats": {
+     "to_fetch": 0
+    },
+    "translated": 0
+   },
+   "kremlin": {
+    "aborted": "",
+    "errors": [],
+    "new": 0,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 1,
+    "seconds": 6.3,
+    "stats": {
+     "known": 12,
+     "not_article": 8,
+     "to_fetch": 0
+    },
+    "translated": 0
+   },
+   "kremlin-en": {
+    "aborted": "",
+    "errors": [],
+    "new": 0,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 1,
+    "seconds": 2.9,
+    "stats": {
+     "known": 14,
+     "not_article": 6,
+     "to_fetch": 0
+    },
+    "translated": 0
+   },
+   "lenta": {
+    "aborted": "",
+    "errors": [],
+    "new": 615,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 734,
+    "seconds": 494.2,
+    "stats": {
+     "known": 2524,
+     "not_article": 111,
+     "stored": 615,
+     "to_fetch": 615
+    },
+    "translated": 615
+   },
+   "life": {
+    "aborted": "",
+    "errors": [],
+    "new": 610,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 611,
+    "seconds": 410.8,
+    "stats": {
+     "known": 2756,
+     "not_article": 6,
+     "stored": 610,
+     "to_fetch": 610
+    },
+    "translated": 610
+   },
+   "mk": {
+    "aborted": "time budget exhausted",
+    "errors": [],
+    "new": 1216,
+    "range": [
+     "2026-12-09",
+     "2026-12-18"
+    ],
+    "requests": 1240,
+    "seconds": 5409.5,
+    "stats": {
+     "known": 3455,
+     "stored": 1216,
+     "to_fetch": 2100
+    },
+    "translated": 1216
+   },
+   "pnp": {
+    "aborted": "",
+    "errors": [],
+    "new": 147,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 150,
+    "seconds": 113.1,
+    "stats": {
+     "known": 490,
+     "not_article": 11,
+     "stored": 147,
+     "to_fetch": 147
+    },
+    "translated": 147
+   },
+   "regnum": {
+    "aborted": "",
+    "errors": [],
+    "new": 25,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 1,
+    "seconds": 5.8,
+    "stats": {
+     "known": 181,
+     "not_article": 2,
+     "stored": 25,
+     "to_fetch": 25
+    },
+    "translated": 25
+   },
+   "rg": {
+    "aborted": "",
+    "errors": [],
+    "new": 313,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 321,
+    "rewritten": 5,
+    "seconds": 346.4,
+    "stats": {
+     "known": 2802,
+     "not_article": 88,
+     "stored": 313,
+     "to_fetch": 313
+    },
+    "translated": 313
+   },
+   "ria": {
+    "aborted": "",
+    "errors": [],
+    "new": 1045,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 1052,
+    "seconds": 812.7,
+    "stats": {
+     "known": 3896,
+     "stored": 1045,
+     "to_fetch": 1045
+    },
+    "translated": 1045
+   },
+   "rt": {
+    "aborted": "",
+    "errors": [],
+    "new": 30,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 31,
+    "seconds": 24.4,
+    "stats": {
+     "known": 140,
+     "not_article": 35,
+     "stored": 30,
+     "to_fetch": 30
+    },
+    "translated": 0
+   },
+   "rt-ru": {
+    "aborted": "",
+    "errors": [],
+    "new": 512,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 516,
+    "seconds": 371.0,
+    "stats": {
+     "known": 2306,
+     "not_article": 30,
+     "stored": 512,
+     "to_fetch": 512
+    },
+    "translated": 512
+   },
+   "sputnik": {
+    "aborted": "",
+    "errors": [
+     "sitemap: https://sputnikglobe.com/sitemap_article.xml?date_start=20261103&date_end=20261103: ConnectTimeout: HTTPSConnectionPool(host='sputnikglobe.com', port=443): Max retries exceeded with url: /sitemap_article.xml?date_start=20261103&date_end=20261103 (Caused by ConnectTimeoutError(<HTTPSConnection(host='sputnikglobe.com', port=443) at 0x7f7cbcbdbd10>, 'Connection to sputnikglobe.com tim"
+    ],
+    "new": 13,
+    "range": [
+     "2026-11-03",
+     "2026-12-18"
+    ],
+    "requests": 16,
+    "seconds": 391.1,
+    "stats": {
+     "fail_network": 2,
+     "known": 1236,
+     "not_article": 46,
+     "stored": 13,
+     "to_fetch": 15
+    },
+    "translated": 0
+   },
+   "tass": {
+    "aborted": "",
+    "errors": [
+     "rss: https://tass.ru/rss/yandex.xml: bot check"
+    ],
+    "new": 194,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 9,
+    "rewritten": 1,
+    "rolled_over": [
+     "https://tass.ru/rss/v2.xml"
+    ],
+    "seconds": 25.2,
+    "stats": {
+     "known": 438,
+     "stored": 194,
+     "to_fetch": 194
+    },
+    "translated": 194
+   },
+   "tass-en": {
+    "aborted": "",
+    "errors": [],
+    "new": 6,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 11,
+    "seconds": 15.1,
+    "stats": {
+     "known": 707,
+     "stored": 6,
+     "to_fetch": 6
+    },
+    "translated": 0
+   },
+   "tsargrad": {
+    "aborted": "time budget exhausted",
+    "errors": [],
+    "new": 32,
+    "range": [
+     "2026-11-16",
+     "2026-12-18"
+    ],
+    "requests": 549,
+    "seconds": 3647.3,
+    "stats": {
+     "fail_archive": 2,
+     "fail_down": 510,
+     "known": 1289,
+     "not_article": 219,
+     "skipped": 6955,
+     "stored": 32,
+     "to_fetch": 21674
+    },
+    "translated": 32
+   },
+   "ukraina": {
+    "aborted": "",
+    "errors": [],
+    "new": 60,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 67,
+    "seconds": 50.0,
+    "stats": {
+     "known": 336,
+     "stored": 60,
+     "to_fetch": 60
+    },
+    "translated": 60
+   },
+   "vesti": {
+    "aborted": "",
+    "errors": [],
+    "new": 536,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 537,
+    "seconds": 446.6,
+    "stats": {
+     "known": 202,
+     "stored": 536,
+     "to_fetch": 536
+    },
+    "translated": 536
+   },
+   "zvezda": {
+    "aborted": "",
+    "errors": [],
+    "new": 17,
+    "range": [
+     "2026-12-12",
+     "2026-12-18"
+    ],
+    "requests": 19,
+    "seconds": 24.6,
+    "stats": {
+     "known": 83,
+     "stored": 17,
+     "to_fetch": 17
+    },
+    "translated": 17
+   }
+  },
+  "seconds": 5412
  }
 ]
