@@ -57,6 +57,8 @@
 #   archive_if_refused  true = when the outlet answers its article pages with 403 or a bot check, read the
 #               Internet Archive's copy nearest the listed time instead (the record then carries `ar`); after
 #               three refusals in a row the outlet itself is not asked again during that run
+#   known_unreachable  true = the outlet is known not to answer GitHub's servers, or to refuse them (its note says so): the weekly
+#               check still tries and lists it, but does not fail because of it, so that a failure means news
 #   enabled     false = skipped (kept for documentation)
 
 defaults:
@@ -314,9 +316,10 @@ outlets:
       fi: Laajalevikkinen iltapäivälehti, jolla on yksi Venäjän suurimmista verkkoyleisöistä.
       sv: Kvällstidning med en av Rysslands största publiker på nätet.
     note:
-      en: '1–22 September 2026 comes from the Internet Archive''s captures (about 60% of its online news): KP''s own listings reach back only two days for news and two weeks for newspaper articles, which therefore begin on 10 September.'
-      fi: '1.–22.9.2026 on peräisin Internet Archiven tallenteista (noin 60 % verkkouutisista): KP:n omat listaukset ulottuvat uutisissa vain kaksi päivää ja lehtiartikkeleissa kaksi viikkoa taaksepäin, joten lehtiartikkelit alkavat 10.9.'
-      sv: '1–22 september 2026 kommer från Internet Archives sparade sidor (ungefär 60 % av nätnyheterna): KP:s egna listor når bara två dagar bakåt för nyheter och två veckor för tidningsartiklar, som därför börjar den 10 september.'
+      en: '1–22 September 2026 comes from the Internet Archive''s captures (about 60% of its online news): KP''s own listings reach back only two days for news and two weeks for newspaper articles, which therefore begin on 10 September. Since 8 December 2026 KP answers GitHub''s servers, where the collection runs, with a bot check, which Woland does not try to get around: none of its articles are collected from then on.'
+      fi: '1.–22.9.2026 on peräisin Internet Archiven tallenteista (noin 60 % verkkouutisista): KP:n omat listaukset ulottuvat uutisissa vain kaksi päivää ja lehtiartikkeleissa kaksi viikkoa taaksepäin, joten lehtiartikkelit alkavat 10.9. KP on 8.12.2026 alkaen vastannut GitHubin palvelimille, joilla keruu toimii, robottitarkistuksella, jota Woland ei yritä kiertää: siitä eteenpäin sen artikkeleita ei kerätä.'
+      sv: '1–22 september 2026 kommer från Internet Archives sparade sidor (ungefär 60 % av nätnyheterna): KP:s egna listor når bara två dagar bakåt för nyheter och två veckor för tidningsartiklar, som därför börjar den 10 september. Sedan den 8 december 2026 svarar KP GitHubs servrar, där insamlingen körs, med en robotkontroll, som Woland inte försöker ta sig förbi: inga av dess artiklar samlas in från och med då.'
+    known_unreachable: true   # a bot check on every address, robots.txt included (read from GitHub on 22 December 2026)
     article: '^https://www\.kp\.ru/(online/news|daily/\d+)/\d+/$'
     sources:
       # news_*: the newest 1,000 online news (about two days); main_*: newspaper articles (about two weeks)
@@ -510,6 +513,7 @@ outlets:
     # Internet Archive captured are read from its copies. On 18 October 2026 a runner got two or three answers
     # (feed, sitemap) before every connection from it timed out, for curl as for Python: it shuts out
     # automated readers after a few requests, so it stays as it is.
+    known_unreachable: true
     article: '^https://sputnikglobe\.com/\d{8}/[^/]+\.html$'
     sources:
       - {type: sitemap, per: day, url: 'https://sputnikglobe.com/sitemap_article.xml?date_start={ymd}&date_end={ymd}'}

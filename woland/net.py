@@ -197,7 +197,8 @@ class Response:
         if len(self.content) > 20000:
             return False
         t = self.content[:20000].lower()
-        return any(k in t for k in (b"servicepipe", b"js-challenge", b"captcha", b"ddos-guard", b"qrator"))
+        return any(k in t for k in (b"servicepipe", b"js-challenge", b"captcha", b"ddos-guard", b"qrator",
+                                    b"gorizontal-vertikal"))  # (KP's, a spinner and a script, from December 2026)
 
 
 class Fetcher:
