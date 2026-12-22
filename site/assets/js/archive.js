@@ -5,6 +5,7 @@ import {
 } from "./core.js";
 import { search, loadDocs } from "./search.js";
 import { columnChart, barList, withTable, tableOf, withExport } from "./charts.js";
+import { loadEvents, withEvents } from "./events.js";
 import { archiveState, permalinkButton } from "./urlstate.js";
 
 initChrome("archive");
@@ -15,6 +16,7 @@ const area = $("#results-area");
 const PAGE = 20;
 const EXPORT_MAX = 2000;
 const EMPTY = { q: "", from: "", to: "", o: "", l: "", k: "", c: "", order: "new" };
+let events = [];
 let current = null, shown = 0, norm = "count";
 
 function fillSelects() {
@@ -95,24 +97,25 @@ function renderCharts(res, s) {
   const totals = days.map((d) => res.dayTotals.get(d) || 0);
   const plate = $("#timeline-plate");
   const box = $("#timeline");
-  const draw = () => {
-    const fresh = el("div", { dataset: { clickable: "1" } });
-    box.replaceChildren(fresh);
-    columnChart(fresh, { days, values: norm === "count" ? counts : shares, isOpen: isOpenDay,
+  const chart = (fresh, marks) => {
+    fresh.dataset.clickable = "1";
+    columnChart(fresh, { events: marks, days, values: norm === "count" ? counts : shares, isOpen: isOpenDay,
       format: norm === "count" ? fmtInt : (v) => fmtPct(v, 1), label: t("archive.timeline.sub") });
     fresh.addEventListener("pick", (e) => { const s2 = { ...readForm(), from: e.detail, to: e.detail }; writeForm(s2); go(s2); });
   };
+  let draw = () => {};
   const seg = $("#norm");
   seg.replaceChildren(...["count", "share"].map((k) => {
     const b = el("button", { type: "button", "aria-pressed": String(norm === k) }, t(k === "count" ? "archive.count" : "archive.share"));
     b.addEventListener("click", () => { norm = k; [...seg.children].forEach((c) => c.setAttribute("aria-pressed", String(c === b))); draw(); });
     return b;
   }));
-  draw();
   $("#pl1").textContent = `${t("plate")} I`;
   $("#pl2").textContent = `${t("plate")} II`;
   plate.querySelectorAll(".table-wrap").forEach((n) => n.remove());
   [...plate.querySelectorAll(".plate-tools .linkish, .plate-tools .export")].forEach((n) => n.remove());
+  plate.querySelectorAll(".event-list").forEach((n) => n.remove());
+  draw = withEvents(plate, box, days, events, chart);
   withTable(plate, box, () => tableOf(days, [
     { label: t("archive.count"), values: counts, fmt: fmtInt },
     { label: t("col.all"), values: totals, fmt: fmtInt },
@@ -212,10 +215,12 @@ async function go(s, push = true) {
 
 async function start() {
   try {
+    const eventsP = loadEvents();
     await loadMeta();
     fillFooter();
     fillSelects();
     if (!META.last) { status.textContent = t("empty.nodata"); return; }
+    events = await eventsP;
     const s = readParams();
     writeForm(s);
     form.addEventListener("submit", (e) => { e.preventDefault(); go(readForm()); });

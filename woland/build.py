@@ -9,7 +9,12 @@
     _site/data/search/…          a static full-text index, one folder per month (gzip files)
     _site/data/analysis/…        the Analysis page: voices, stories, countries and tags over the last 7 and 30
                                  completed days and all of them (<kind>/<window>.json); each day's stories
-                                 (stories/day/<date>.json.gz)
+                                 (stories/day/<date>.json.gz); west/<window>.json: the Western press as cited
+    _site/data/threads/…         stories followed across days: index.json, <id>.json each, and day/<date>.json,
+                                 which finds a day's story in them
+    _site/data/people/…          index.json and one file per person in config/people.yaml
+    _site/data/events.json       the events marked on the charts
+    _site/data/alerts.json       framings and countries far above usual (also feeds/alerts.xml)
 
 Months are cached in .cache/build/<YYYY-MM>/ and only rebuilt when their articles, the previous
 month, the lexicon, the translation glossary or this builder change: a daily build only redoes the
@@ -37,7 +42,8 @@ from datetime import time as dtime
 from email.utils import format_datetime
 from pathlib import Path
 
-from . import analysis, divergence, feeds, parquet, sources
+from . import alerts, analysis, divergence, events, feeds, parquet, sources, storylines
+from . import people as persons, western
 from . import disarm as disarm_export
 from .config import CONFIG_DIR, GROUPS, ROOT, START_DATE, load_contexts, load_disarm, load_lexicon, load_outlets
 from .glossary import Glossary
@@ -77,6 +83,7 @@ STORY_OUTLETS = 4        # a story counts when this many outlets publish it on t
 STORIES_SHOWN = 60       # stories listed per day
 TAGS_SHOWN = 40
 SECTIONS_SHOWN = 15
+DAY_EXAMPLES = 3    # articles kept per day for each person and Western outlet
 SEARCH_LEAD = 180  # characters of the lead kept in search documents (the archive keeps up to 240)
 # GitHub Pages sites must stay under 1 GB: publish the search index for the most recent months only.
 # Older months remain in the repository's data/ folder.
@@ -270,6 +277,10 @@ class MonthIndex:
         dump_gz(sdir / "m.json.gz", {"n": len(self.docs), "days": self.day_starts, "o": "".join(self.codes)})
 
 
+def bump(counts: dict, key) -> None:
+    counts[key] = counts.get(key, 0) + 1
+
+
 def display_form(forms: Counter, key: str) -> str:
     """How to write a rising word: its dictionary form if the headlines used it, otherwise their
     commonest form; lower case unless nearly every use was capitalised (a name)."""
@@ -352,9 +363,10 @@ class Builder:
             h = hashlib.sha1(f"{BUILD_VERSION}|{self.lex_fp}|{self.glossary.fingerprint()}|"
                              f"{[(o.id, o.machine) for o in self.outlets]}|{sorted(self.techs.items())}".encode())
             for src in ("build.py", "lexicon.py", "textproc.py", "glossary.py", "analysis.py", "feeds.py",
-                        "sources.py", "parquet.py"):  # code too
+                        "sources.py", "parquet.py", "people.py", "western.py"):  # code too
                 h.update((Path(__file__).parent / src).read_bytes())
-            for cfg in ("countries.yaml", "feeds.yaml", "speakers.yaml", "outlets.yaml"):
+            for cfg in ("countries.yaml", "feeds.yaml", "speakers.yaml", "outlets.yaml", "people.yaml",
+                        "western_press.yaml"):
                 if (CONFIG_DIR / cfg).exists():
                     h.update((CONFIG_DIR / cfg).read_bytes())
             self._code_key = h.hexdigest()
@@ -383,11 +395,11 @@ class Builder:
             if oid in self.oidx:
                 recs.extend(self.corrected(r) for r in read_day(d, oid))
         recs.sort(key=lambda r: (r["p"], r["o"], r["u"]))
-        docs, items, rows = DayDocs(), [], []
-        summary = self.day_aggregates(recs, docs, items, rows)
-        shown, stats = self.day_stories([r for r in recs if not self.is_machine(r)])
+        docs, items, rows, marks = DayDocs(), [], [], {}
+        summary = self.day_aggregates(recs, docs, items, rows, marks)
+        shown, stats, nodes = self.day_stories([r for r in recs if not self.is_machine(r)], marks)
         summary["stories"] = stats
-        return {"summary": summary, "shown": shown, "docs": docs.items, "feed": items, "rows": rows}
+        return {"summary": summary, "shown": shown, "nodes": nodes, "docs": docs.items, "feed": items, "rows": rows}
 
     def day_results(self, days: list[date]) -> dict[date, dict]:
         """compute_day for each day, from the day cache where the day has not changed, the rest in parallel."""
@@ -480,6 +492,7 @@ class Builder:
             if d in self.recent:
                 dump_gz(cdir / "feed" / f"{d.isoformat()}.json.gz", res["feed"])
             dump_gz(cdir / "stories" / f"{d.isoformat()}.json.gz", res["shown"])
+            dump_gz(cdir / "nodes" / f"{d.isoformat()}.json.gz", res["nodes"])
         idx.write(sdir)
         # written after every month's days are worked out (write_parquet): Arrow starts threads, and forking
         # the day workers after that can deadlock them
@@ -501,9 +514,10 @@ class Builder:
         return slim
 
     def day_aggregates(self, recs: list[dict], idx: "MonthIndex", feed: list | None = None,
-                       rows: list | None = None) -> dict:
+                       rows: list | None = None, marks: dict | None = None) -> dict:
         """The day's counts for digests, series and analyses; every record goes into the search index, into
-        `feed` (when given) as a feed item, and into `rows` (when given) as a Parquet row (woland/parquet.py)."""
+        `feed` (when given) as a feed item, and into `rows` (when given) as a Parquet row (woland/parquet.py).
+        `marks` (when given) receives each URL's framings and topics, for the day's stories."""
         totals = Counter()
         listed = Counter()
         machine = Counter()
@@ -521,6 +535,8 @@ class Builder:
         cf = defaultdict(Counter)   # country → framing → articles naming the one and counted under the other
         tags, sections = defaultdict(Counter), defaultdict(Counter)
         src, cite, cname = defaultdict(Counter), defaultdict(Counter), {}   # who is cited (woland/sources.py)
+        named, west = {}, {}        # people (woland/people.py) and Western outlets cited (woland/western.py)
+        ppl, press = persons.people(), western.press()
         gaz = analysis.gazetteer()
         for r in recs:
             o = r["o"]
@@ -555,6 +571,29 @@ class Builder:
                 sections[o][r["s"]] += 1
             listed[o] += self.headline_only(r)
             ks, snips = self.narratives_of(r)
+            nids = [self.narratives[k].id for k in ks]
+            if marks is not None:
+                marks[r["u"]] = nids
+            who = ppl.find(r["t"], r.get("d", ""), lang)
+            says = ppl.speaker(analysis.voice_key(v[0], v[1]), who) if v and who else None
+            for pid in who:
+                e = named.setdefault(pid, {"o": {}, "l": {}, "v": {}, "vo": {}, "k": {}, "ex": []})
+                bump(e["o"], o)
+                bump(e["l"], lang)
+                for nid in nids:
+                    bump(e["k"], nid)
+                if pid == says:
+                    bump(e["vo"], o)
+                    bump(e["v"].setdefault(lang, {}), v[2])
+                self.keep_example(e["ex"], r)
+            for wid in press.cited(r["t"], lang):
+                e = west.setdefault(wid, {"o": {}, "k": {}, "c": {}, "ex": []})
+                bump(e["o"], o)
+                for nid in nids:
+                    bump(e["k"], nid)
+                for code in codes:
+                    bump(e["c"], code)
+                self.keep_example(e["ex"], r)
             for k in ks:
                 nar[self.narratives[k].id][o] += 1
             for tid in {tid for k in ks for tid in self.techs.get(k, ())}:  # an article counts once per technique
@@ -609,7 +648,13 @@ class Builder:
                 "cf": {k: dict(v) for k, v in cf.items()},
                 "tags": {o: dict(c) for o, c in tags.items()}, "sections": {o: dict(c) for o, c in sections.items()},
                 "src": {o: dict(c) for o, c in src.items()}, "cite": {k: dict(c) for k, c in cite.items()}, "cname": cname,
+                "people": named, "west": west,
                 "posts": {lang: {k: v for k, v in p.items() if len(v) >= RISING_MIN[lang]} for lang, p in posts.items()}}
+
+    def keep_example(self, kept: list[dict], r: dict) -> None:
+        """Keep the newest article of each of the DAY_EXAMPLES outlets that published last, newest first (records
+        come in order of time)."""
+        kept[:] = [self.example(r, None)] + [x for x in kept if x["o"] != r["o"]][:DAY_EXAMPLES - 1]
 
     def index_doc(self, idx: "MonthIndex", r: dict, ks: list[int], snips: dict[int, str], machine: bool = False,
                   countries=()):
@@ -680,11 +725,13 @@ class Builder:
             ex["g"] = g
         return ex
 
-    def day_stories(self, recs: list[dict]) -> tuple[list[dict], dict]:
+    def day_stories(self, recs: list[dict], marks: dict[str, list[str]]) -> tuple[list[dict], dict, list[dict]]:
         """The day's stories that STORY_OUTLETS or more outlets published (woland/analysis.py): the largest ones
         to show, each outlet's first article in order of publication; and for the period views, which outlet
-        published each story first and how many minutes after it the others did."""
+        published each story first and how many minutes after it the others did. Also every story as a node, for
+        joining the days' stories into storylines (woland/storylines.py)."""
         groups = analysis.stories(recs, [self.olang.get(r["o"], "ru") for r in recs])
+        nodes = []
         shown, led, joined, lags, pairs = [], Counter(), Counter(), defaultdict(list), defaultdict(Counter)
         sizes = Counter()
         for g in groups:
@@ -693,6 +740,7 @@ class Builder:
                 first.setdefault(recs[i]["o"], recs[i])
             if len(first) < STORY_OUTLETS:
                 continue
+            nodes.append(self.story_node([recs[i] for i in g], marks))
             sizes[len(first)] += 1
             members = list(first.values())
             t0 = parse_dt(members[0]["p"])
@@ -709,7 +757,24 @@ class Builder:
         shown.sort(key=lambda st: (-st["n"], st["m"][0]["p"]))
         stats = {"sizes": dict(sizes), "led": dict(led), "joined": dict(joined), "lags": dict(lags),
                  "pairs": {k: dict(v) for k, v in pairs.items()}}
-        return shown[:STORIES_SHOWN], stats
+        return shown[:STORIES_SHOWN], stats, nodes
+
+    def story_node(self, recs: list[dict], marks: dict[str, list[str]]) -> dict:
+        """One day's story for storylines.py: its words, how many articles each outlet ran and when its first came,
+        its framings and topics, and the headline that shares the most words with the others."""
+        bags = [analysis.story_terms(r, self.olang.get(r["o"], "ru")) for r in recs]
+        words = analysis.common_terms(bags)
+        fit = [sum(words.get(w, 0) for w in b) / math.sqrt(len(b) + 1) for b in bags]
+        best = max(range(len(recs)), key=lambda i: (fit[i], -i))
+        by: dict[str, list] = {}
+        for r in recs:
+            by.setdefault(r["o"], [0, r["p"][11:16]])[0] += 1
+        k: dict[str, int] = {}
+        for r in recs:
+            for nid in marks.get(r["u"], ()):
+                bump(k, nid)
+        return {"w": words, "a": len(recs), "n": len(by), "o": by, "k": k, "first": recs[0]["u"],
+                "ex": self.example(recs[best], None)}
 
     # ── the Analysis page ─────────────────────────────────────────────────────
     def write_analysis(self, days: list[date]):
@@ -717,6 +782,7 @@ class Builder:
         through = self.complete_through(days)
         done = [d for d in days if through and d.isoformat() <= through]
         out = self.out / "data" / "analysis"
+        families = {n.id: n.family for n in self.narratives}
         for w, n in WINDOWS.items():
             wdays = done[-n:] if n else done
             prev = done[-2 * n:-n] if n and len(done) >= 2 * n else []
@@ -729,6 +795,7 @@ class Builder:
             dump(out / "countries" / f"{w}.json", {**head, **self.countries_of(sums, psums)})
             dump(out / "tags" / f"{w}.json", {**head, **self.tags_of(sums, psums)})
             dump(out / "sources" / f"{w}.json", {**head, **self.sources_of(sums)})
+            dump(out / "west" / f"{w}.json", {**head, **western.period(sums, families)})
         # the same per calendar month, for downloading (data/source_laundering.json)
         months = defaultdict(list)
         for d in done:
@@ -1010,14 +1077,118 @@ class Builder:
         self.write_series(days, cov)
         self.write_examples(days)
         self.write_analysis(days)
+        self.write_events()
+        self.write_threads(days)
+        self.write_people(days)
         self.write_brief(days)
         self.write_rewrites(days)
+        self.write_alerts(days)
         self.write_feeds(days)
         self.write_exports(days)
         self.write_meta(days, month_list[-SEARCH_MONTHS:], cov)
         self.prerender(days)
         self.prune_day_cache(month_list)
         log.info("site built in %.1fs → %s", time.monotonic() - t0, self.out)
+
+    def write_events(self):
+        """data/events.json: the dated events marked on the charts (config/events.yaml)."""
+        dump(self.out / "data" / "events.json", events.load_events())
+
+    def completed(self, days: list[date]) -> list[date]:
+        through = self.complete_through(days)
+        return [d for d in days if through and d.isoformat() <= through]
+
+    @staticmethod
+    def nodes_of(day: str) -> list[dict]:
+        """A day's stories as its month's build kept them (story_node)."""
+        with gzip.open(CACHE / day[:7] / "nodes" / f"{day}.json.gz", "rt", encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def alert_story(self, a: dict) -> dict | None:
+        """The day's largest story behind an alert: the one with the most articles matching the framing, or the
+        largest whose headline names the country."""
+        def weight(node: dict) -> int:
+            if a["kind"] == "framing":
+                return node["k"].get(a["key"], 0)
+            ex = node["ex"]
+            return node["a"] if a["key"] in analysis.gazetteer().find(ex["t"], self.olang.get(ex["o"], "ru")) else 0
+        best = max(self.nodes_of(a["day"]), key=weight, default=None)
+        return best if best and weight(best) else None
+
+    def write_threads(self, days: list[date]):
+        """data/threads/<id>.json for every storyline with a page, and data/threads/index.json listing them
+        (woland/storylines.py). Completed days only: a story placed on an unfinished day could still move."""
+        done = self.completed(days)
+        lines = storylines.pick(storylines.link([(d, self.nodes_of(d.isoformat())) for d in done]))
+        families = {n.id: n.family for n in self.narratives}
+        out = self.out / "data" / "threads"
+        rows, of_day = [], {d.isoformat(): {} for d in done}
+        for ln in lines:
+            for d, node in ln.nodes:
+                of_day[d.isoformat()][node["first"]] = ln.id
+            page = storylines.page(ln, done[0], done[-1], families)
+            dump(out / f"{ln.id}.json", page)
+            rows.append({k: page[k] for k in ("id", "from", "to", "a", "n", "running", "routine", "title", "days")})
+        self._thread_of = of_day
+        for day, of in of_day.items():      # each day's stories (their first article) that belong to a storyline
+            dump(out / "day" / f"{day}.json", of)
+        rows.sort(key=lambda r: (r["to"], r["a"], r["id"]), reverse=True)
+        dump(out / "index.json", {"through": done[-1].isoformat() if done else None, "min_days": storylines.MIN_DAYS,
+                                  "min_articles": storylines.MIN_ARTICLES, "gap": storylines.GAP_DAYS, "rows": rows})
+
+    def write_people(self, days: list[date]):
+        """data/people/<id>.json for everyone in config/people.yaml, and data/people/index.json (woland/people.py)."""
+        done = self.completed(days)
+        sums = [self._summary_for(d) for d in done]
+        framings = {n.id for n in self.narratives if n.family == "framing"}
+        topics = {n.id for n in self.narratives if n.family == "topic"}
+        out = self.out / "data" / "people"
+        iso = [d.isoformat() for d in done]
+        rows = []
+        for p in persons.people().people:
+            prof = persons.profile(p["id"], sums, framings, topics)
+            voice = p.get("voice") or []
+            # (q: the name as Russian headlines write it, to search the archive with)
+            head = {"id": p["id"], "label": p["label"], "country": p.get("country"), "q": (voice or p["ru"])[0]}
+            dump(out / f"{p['id']}.json", {**head, "from": iso[0] if iso else None, **prof})
+            per_day = [sum(x) for x in zip(*prof["days"].values())]
+            rows.append({**head, "n": prof["n"], "quoted": sum(prof["quoted"][-30:]), "last30": sum(per_day[-30:]),
+                         "prev30": sum(per_day[-60:-30]) if len(per_day) >= 60 else None, "d": per_day,
+                         "voice": [normalize(k) for k in voice]})
+        rows.sort(key=lambda r: (-r["n"], r["id"]))
+        dump(out / "index.json", {"days": iso, "rows": rows})
+
+    def write_alerts(self, days: list[date]):
+        """data/alerts.json and feeds/alerts.xml: the days a framing or a country rose well above usual (alerts.py)."""
+        done = self.completed(days)
+        label = {n.id: n.label.get("en", n.id) for n in self.narratives}
+        cname = analysis.gazetteer().names
+        found = alerts.gather([self._summary_for(d) for d in done], {n.id: n.family for n in self.narratives})
+        for a in found:
+            story = self.alert_story(a)
+            if story:
+                a["ex"] = [{k: story["ex"][k] for k in ("o", "p", "t", "te", "u") if story["ex"].get(k)}] + \
+                    [x for x in a["ex"] if x["u"] != story["ex"]["u"]][:alerts.EXAMPLES - 1]
+                line = self._thread_of.get(a["day"], {}).get(story["first"])
+                if line:
+                    a["story"] = line
+        dump(self.out / "data" / "alerts.json", {
+            "through": done[-1].isoformat() if done else None, "rules": alerts.RULES,
+            "base_days": alerts.BASE_DAYS,
+            "names": {a["key"]: cname.get(a["key"], a["key"]) for a in found if a["kind"] == "country"}, "alerts": found})
+        outlet = {o.id: o.name for o in self.outlets}
+        entries = []
+        for a in found[:alerts.FEED_ENTRIES]:
+            name = label.get(a["key"], a["key"]) if a["kind"] != "country" else cname.get(a["key"], a["key"])
+            page = (f"archive.html?c={a['key']}" if a["kind"] == "country" else f"archive.html?k={a['key']}") + \
+                f"&from={a['day']}&to={a['day']}"
+            entries.append(feeds.text_entry(f"urn:woland:alert:{a['kind']}:{a['key']}:{a['day']}",
+                                            alerts.title(a, name), f"{a['day']}T23:59:59+03:00", self.href(page),
+                                            alerts.text(a, name, outlet)))
+        feeds.write_feed(self.out / "feeds" / "alerts.xml", "urn:woland:feed:alerts", "Woland — alerts",
+                         "Only when a framing or a country rises well above usual in the Russian state press. "
+                         "Counts of pattern matches in headlines and leads, on completed days.",
+                         self.href("feeds/alerts.xml"), self.href("brief.html#alerts"), iso_utc(), entries)
 
     def write_rewrites(self, days: list[date]):
         """data/analysis/rewrites.json: headlines rewritten after publication, over the last weeks (rewrites.py)."""

@@ -93,11 +93,36 @@ function responsive(container, draw) {
   }
 }
 
+/** Dated events (events.js marksOf: {no, from, to, label}, as places in `days`) drawn over a chart: a dashed line at
+ *  the event's day, a faint band over an event of several days, and the number that the list below the chart
+ *  explains. Numbers that would run into each other are set lower. Returns the numbers, for a chart whose marks
+ *  would cover them to put on top. */
+function drawEvents(svg, events, xAt, half, m, ih) {
+  if (!events?.length) return null;
+  const nos = s("g", { class: "event-nos", "aria-hidden": "true" });
+  const g = s("g", { class: "events", "aria-hidden": "true" });
+  const ends = [];          // where each row of numbers ends
+  for (const ev of events) {
+    const x1 = xAt(ev.from), x2 = xAt(ev.to);
+    if (ev.to > ev.from) g.append(s("rect", { class: "event-span", x: x1 - half, y: m.t, width: x2 - x1 + 2 * half, height: ih }));
+    g.append(s("line", { class: "event-line", x1, x2: x1, y1: m.t, y2: m.t + ih }));
+    let row = 0;
+    while (row < 3 && ends[row] !== undefined && x1 - 8 < ends[row]) row++;
+    ends[row] = x1 + 9;
+    nos.append(s("circle", { class: "event-mark", cx: x1, cy: m.t + 7 + row * 16, r: 7.5 }),
+      s("text", { class: "event-no", x: x1, y: m.t + 10.5 + row * 16, "text-anchor": "middle" }, ev.no));
+  }
+  svg.append(g, nos);
+  return nos;
+}
+const eventsAt = (events, i) => (events || []).filter((ev) => i >= ev.from && i <= ev.to)
+  .map((ev) => el("div", { class: "tt-note event" }, `${ev.no}. ${ev.label}`));
+
 /**
  * Line chart over days.
- * series: [{label, color, values, width=2, dots=false, dim=false}]
+ * series: [{label, color, values, width=2, dots=false, dim=false}]; events: see drawEvents
  */
-export function lineChart(container, { days, series, yFormat, height = 240, legend = true, yMax, tipExtra, openFrom }) {
+export function lineChart(container, { days, series, yFormat, height = 240, legend = true, yMax, tipExtra, openFrom, events }) {
   container.classList.add("chart");
   if (legend && series.filter((x) => !x.hideLegend).length > 1) {
     container.before(el("div", { class: "legend" }, series.filter((x) => !x.hideLegend).map((sr) =>
@@ -161,6 +186,7 @@ export function lineChart(container, { days, series, yFormat, height = 240, lege
       }
       svg.append(g);
     }
+    drawEvents(svg, events, x, 0, m, ih);
     const cross = s("line", { class: "crosshair", y1: m.t, y2: m.t + ih, visibility: "hidden" });
     svg.append(cross);
     const hit = s("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent" });
@@ -175,6 +201,7 @@ export function lineChart(container, { days, series, yFormat, height = 240, lege
           el("b", {}, sr.values[i] === null || sr.values[i] === undefined ? "–" : yFormat(sr.values[i])),
           el("span", { class: "key", style: { background: sr.color } }), sr.label)),
         tipExtra ? el("div", { class: "tt-note" }, tipExtra(i)) : null,
+        ...eventsAt(events, i),
         open ? el("div", { class: "tt-note open" }, t("day.open.short")) : null);
       placeTip(tip, container, x(i) * container.clientWidth / W, m.t);
     };
@@ -197,7 +224,7 @@ export function lineChart(container, { days, series, yFormat, height = 240, lege
 }
 
 /** Daily columns (one hue). */
-export function columnChart(container, { days, values, format, height = 170, color = "var(--gilt)", label, isOpen }) {
+export function columnChart(container, { days, values, format, height = 170, color = "var(--gilt)", label, isOpen, events }) {
   container.classList.add("chart");
   responsive(container, (W) => {
     const H = height, m = { l: 40, r: 8, t: 8, b: 24 };
@@ -218,6 +245,7 @@ export function columnChart(container, { days, values, format, height = 170, col
     const axis = s("g", { class: "axis" }, s("line", { x1: m.l, x2: W - m.r, y1: m.t + ih, y2: m.t + ih }));
     for (const i of dateTicks(days, iw)) axis.append(s("text", { x: m.l + band * i + band / 2, y: H - 5, "text-anchor": "middle" }, fmtDayShort(days[i])));
     svg.append(axis);
+    const nos = drawEvents(svg, events, (i) => m.l + band * i + band / 2, band / 2, m, ih);   // (under the columns' own hit areas)
     const tip = tooltipBox(container);
     days.forEach((d, i) => {
       const v = values[i] || 0;
@@ -235,7 +263,7 @@ export function columnChart(container, { days, values, format, height = 170, col
         path ? s("path", { d: path, style: `fill:${color}` }) : null);
       const show = () => {
         fill(tip, el("div", { class: "tt-head" }, fmtDay(d, true)),
-          el("div", { class: "tt-row" }, el("b", {}, format(v)), label || ""),
+          el("div", { class: "tt-row" }, el("b", {}, format(v)), label || ""), ...eventsAt(events, i),
           open ? el("div", { class: "tt-note open" }, t("day.open.short")) : null);
         placeTip(tip, container, cx * container.clientWidth / W, y0 * container.clientWidth / W - 30);
       };
@@ -246,6 +274,7 @@ export function columnChart(container, { days, values, format, height = 170, col
       if (container.dataset.clickable) g.addEventListener("click", () => container.dispatchEvent(new CustomEvent("pick", { detail: d })));
       svg.append(g);
     });
+    if (nos) svg.append(nos);   // a tall column would cover them
     container.replaceChildren(svg, tip);
   });
 }
@@ -257,7 +286,11 @@ const SEQ = ["var(--seq-0)", "var(--seq-1)", "var(--seq-2)", "var(--seq-3)", "va
 export function heatmap(container, { days, rows, format, cell = 14, isOpen }) {
   container.classList.add("chart");
   const max = Math.max(1e-9, ...rows.flatMap((r) => r.values.filter((v) => v !== null)));
-  const labelW = 150, top = 22;
+  // room for the longest label where there is some; on a phone the ends of long labels go, not their beginnings
+  const longest = Math.max(...rows.map((r) => r.label.length), 0);
+  const labelW = container.clientWidth < 560 ? 150 : Math.min(250, Math.max(150, longest * 5.7 + 12)), top = 22;
+  const fits = Math.floor((labelW - 10) / 5.7);
+  const short = (l) => (l.length > fits ? `${l.slice(0, fits - 1).trimEnd()}…` : l);
   const avail = Math.floor((container.clientWidth - labelW - 8) / Math.max(1, days.length)) - 2;
   const cw = Math.max(6, Math.min(days.length <= 14 ? 26 : cell, avail || cell));
   const W = labelW + days.length * (cw + 2) + 4, H = top + rows.length * (cell + 2) + 4;
@@ -273,7 +306,7 @@ export function heatmap(container, { days, rows, format, cell = 14, isOpen }) {
   }
   rows.forEach((row, ri) => {
     const yy = top + ri * (cell + 2);
-    svg.append(s("text", { x: labelW - 8, y: yy + cell - 3, "text-anchor": "end" }, row.label));
+    svg.append(s("text", { x: labelW - 8, y: yy + cell - 3, "text-anchor": "end" }, s("title", {}, row.label), short(row.label)));
     row.values.forEach((v, i) => {
       const k = step(v);
       const missing = !!(row.states && row.states[i] === "m");
@@ -367,7 +400,8 @@ export function exportSvg(plate, chartNode, stamp, heading) {
   const title = heading || plate.querySelector(".plate-title")?.textContent || "";
   // (its first sentence: the rest tells the reader how to use the chart on the page)
   const sub = (plate.querySelector(".plate-sub")?.textContent || "").split(/(?<=[.!?])\s+/)[0];
-  const legend = [...(chartNode.previousElementSibling?.classList.contains("legend") ? chartNode.previousElementSibling.querySelectorAll(".item") : [])]
+  const key = chartNode.previousElementSibling?.classList.contains("legend") ? chartNode.previousElementSibling : chartNode.querySelector(".legend");
+  const legend = [...(key ? key.querySelectorAll(".item") : [])]
     .map((it) => ({ color: getComputedStyle(it.querySelector(".key")).backgroundColor, label: it.textContent.trim() }));
   const pad = 16, width = Math.max(W + pad, 360);   // (room for the last day's label, which may run past W)
   const titleLines = wrapText(title, Math.floor((width - 2 * pad) / 8.5));

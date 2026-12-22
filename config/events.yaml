@@ -1,0 +1,124 @@
+# Dated events marked on the charts: what happened, not what the Russian press said about it.
+#
+# Kept by hand, short on purpose: an event belongs here when it plausibly moved coverage for days (an election, a
+# summit, a truce, a round of talks, a sanctions package, a border closing), and only with a source from outside the
+# Russian state press. A mark next to a rise is not a proof of what caused it, and the site says so.
+#
+#   - date: 2026-09-18        the day it happened (the first day, if it lasted)
+#     to: 2026-09-20          the last day, for events of several days
+#     kind: election          election | talks | summit | truce | sanctions | border | other
+#     label: {en, fi, sv}     a few neutral words, in all three languages
+#     url: https://…          the source
+#
+# Checked by tests/test_events.py: order, languages, kinds, links.
+
+events:
+  - date: 2026-09-05
+    kind: talks
+    label:
+      en: US envoys meet Putin in Moscow; strikes on Kyiv paused for three days
+      fi: Yhdysvaltain lähettiläät tapaavat Putinin Moskovassa; iskut Kiovaan tauolle kolmeksi päiväksi
+      sv: USA:s sändebud träffar Putin i Moskva; anfallen mot Kiev pausas i tre dagar
+    url: https://www.pbs.org/newshour/world/putin-orders-a-72-hour-pause-in-strikes-on-kyiv-as-u-s-envoys-visit-russia-and-ukraine
+  - date: 2026-09-13
+    kind: election
+    label:
+      en: General election in Sweden
+      fi: Ruotsin valtiopäivävaalit
+      sv: Riksdagsval i Sverige
+    url: https://www.aljazeera.com/news/2026/9/17/sweden-prime-minister-to-resign-as-left-wing-bloc-seals-narrow-election-win
+  - date: 2026-09-18
+    to: 2026-09-20
+    kind: election
+    label:
+      en: State Duma election in Russia
+      fi: Venäjän duumanvaalit
+      sv: Val till statsduman i Ryssland
+    url: https://en.wikipedia.org/wiki/2026_Russian_legislative_election
+  - date: 2026-09-23
+    kind: other
+    label:
+      en: The United States invites Putin to the G20 summit in Miami
+      fi: Yhdysvallat kutsuu Putinin G20-kokoukseen Miamiin
+      sv: USA bjuder in Putin till G20-mötet i Miami
+    url: https://www.aljazeera.com/news/2026/9/23/trump-administration-invites-putin-to-attend-g20-summit-in-miami
+  - date: 2026-10-11
+    kind: truce
+    label:
+      en: Trump announces an "energy ceasefire" between Russia and Ukraine
+      fi: Trump ilmoittaa Venäjän ja Ukrainan ”energiatulitauosta”
+      sv: Trump meddelar en ”energivapenvila” mellan Ryssland och Ukraina
+    url: https://www.aljazeera.com/news/2026/10/13/trump-insists-energy-ceasefire-holds-as-ukraine-reports-new-russian-strikes
+  - date: 2026-10-27
+    kind: talks
+    label:
+      en: Presidents Stubb and Putin and Prime Minister Støre speak by phone
+      fi: Presidentit Stubb ja Putin sekä pääministeri Støre puhuvat puhelimessa
+      sv: Presidenterna Stubb och Putin samt statsminister Støre talar i telefon
+    url: https://www.regjeringen.no/en/whats-new/president-stubb-and-prime-minster-store-held-a-call-with-president-putin/id3183597/
+  - date: 2026-11-03
+    kind: election
+    label:
+      en: US midterm elections; the Democrats win both chambers of Congress
+      fi: Yhdysvaltain välivaalit; demokraatit voittavat kongressin molemmat kamarit
+      sv: Mellanårsval i USA; Demokraterna vinner båda kamrarna i kongressen
+    url: https://news.wttw.com/2026/11/04/democrats-win-control-us-house-and-senate-strong-rebuke-trump-and-republicans
+  - date: 2026-11-10
+    to: 2026-11-11
+    kind: talks
+    label:
+      en: Talks between Russia, Ukraine and the United States in Abu Dhabi
+      fi: Venäjän, Ukrainan ja Yhdysvaltain neuvottelut Abu Dhabissa
+      sv: Samtal mellan Ryssland, Ukraina och USA i Abu Dhabi
+    url: https://english.nv.ua/nation/ukraine-u-s-russia-conclude-second-day-of-abu-dhabi-talks-as-duration-estimates-differ-50658294.html
+  - date: 2026-11-12
+    kind: talks
+    label:
+      en: US envoys meet Putin in the Kremlin
+      fi: Yhdysvaltain lähettiläät tapaavat Putinin Kremlissä
+      sv: USA:s sändebud träffar Putin i Kreml
+    url: https://newsonair.gov.in/us-envoys-meet-president-putin-in-moscow-after-talks-in-abu-dhabi/
+  - date: 2026-11-15
+    kind: border
+    label:
+      en: Estonia announces that it will close its border with Russia
+      fi: Viro ilmoittaa sulkevansa rajansa Venäjän kanssa
+      sv: Estland meddelar att gränsen mot Ryssland stängs
+    url: https://www.aljazeera.com/news/2026/11/15/estonia-to-close-border-crossings-with-russia-after-attack-on-drone-maker
+  - date: 2026-11-18
+    to: 2026-11-19
+    kind: summit
+    label:
+      en: APEC summit in Shenzhen; Trump, Xi and Putin meet
+      fi: Apec-kokous Shenzhenissä; Trump, Xi ja Putin tapaavat
+      sv: Apec-toppmöte i Shenzhen; Trump, Xi och Putin träffas
+    url: https://www.al-monitor.com/originals/2026/11/trump-xi-putin-begin-historic-meeting-ukraine-war-agenda
+  - date: 2026-12-01
+    kind: border
+    label:
+      en: Estonia's border crossings with Russia close
+      fi: Viron ja Venäjän rajanylityspaikat suljetaan
+      sv: Estlands gränsövergångar mot Ryssland stängs
+    url: https://www.aljazeera.com/news/2026/11/15/estonia-to-close-border-crossings-with-russia-after-attack-on-drone-maker
+  - date: 2026-12-10
+    kind: other
+    label:
+      en: Putin's year-end news conference
+      fi: Putinin vuoden päättävä lehdistötilaisuus
+      sv: Putins presskonferens vid årets slut
+    url: https://www.aljazeera.com/news/2026/12/10/putins-year-in-review-in-russia-what-are-the-key-takeaways
+  - date: 2026-12-14
+    to: 2026-12-15
+    kind: summit
+    label:
+      en: G20 summit in Miami
+      fi: G20-kokous Miamissa
+      sv: G20-toppmöte i Miami
+    url: https://www.aljazeera.com/news/2026/12/15/rebuke-over-absences-clashes-over-ukraine-key-takeaways-from-day-1-of-g20
+  - date: 2026-12-17
+    kind: sanctions
+    label:
+      en: The EU adopts its 22nd sanctions package against Russia
+      fi: EU hyväksyy 22. pakotepaketin Venäjää vastaan
+      sv: EU antar sitt 22:a sanktionspaket mot Ryssland
+    url: https://www.eurointegration.com.ua/eng/news/2026/12/17/7252352/

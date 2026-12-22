@@ -123,7 +123,18 @@ def _known(word: str, *tags: str) -> bool:
     return any(p.is_known and any(t in p.tag for t in tags) for p in _parses(word))
 
 
+@lru_cache(maxsize=1)
+def _known_names() -> frozenset[str]:
+    """Surnames of people the lists name (speakers.yaml, people.yaml), as they stand in the nominative. The dictionary
+    takes some for a form of another word: "Рябков" for "of hazel grouse", "Санду" for the accusative of "санда"."""
+    officials = (yaml.safe_load((CONFIG_DIR / "speakers.yaml").read_text(encoding="utf-8")) or {}).get("officials") or []
+    people = (yaml.safe_load((CONFIG_DIR / "people.yaml").read_text(encoding="utf-8")) or {}).get("people") or []
+    return frozenset(normalize(k) for ks in (officials, *(p.get("voice") or [] for p in people)) for k in ks)
+
+
 def _nominative(word: str) -> bool:
+    if word[:1].isupper() and normalize(word) in _known_names():
+        return True
     ps = _parses(word)
     return not any(p.is_known for p in ps) or any("nomn" in p.tag or "Fixd" in p.tag for p in ps)
 
@@ -142,7 +153,7 @@ def _abbr(word: str) -> bool:
 def _is_role_ru(word: str) -> bool:
     """A common noun for a person: эксперт, врач, учёные, военэксперт — not a name."""
     f = normalize(word)
-    if len(f) < 3 or f in PERSON_RU:
+    if len(f) < 3 or f in PERSON_RU or (word[:1].isupper() and f in _known_names()):
         return False
     if f.endswith(ROLE_SUFFIX):
         return True
@@ -256,8 +267,20 @@ def voice_ru(title: str) -> tuple[str, str, str, str] | None:
         if f in PLURAL_RU and before and normalize(before[0]) in ("в", "во", "на") and 1 < len(before) <= 4:
             return _place_ru(before[1:]), "inst", VERB_BASE[f], VERB_KIND[f]
         sp = _speaker_ru(before)
+        if sp and f in PLURAL_RU and sp[1] == "person" and _one_person(sp[0], before):
+            return None     # "Зеленского обвинили", "Каллас высмеяли": said of them, not by them
         return (sp[0], sp[1], VERB_BASE[f], VERB_KIND[f]) if sp else None
     return None
+
+
+def _one_person(name: str, before: list[str]) -> bool:
+    """Whether a name before a plural verb is one person, who then cannot be its subject. "Уиткофф и Кушнер
+    сообщили" are two, "Хуситы заявили" and "Союзники Киева" many."""
+    last = name.split()[-1]
+    if "и" in before and any("nomn" in p.tag for p in _parses(last)):
+        return False
+    return not name.split()[0][:1].islower() and _a_name(last) and _a_name(name.split()[0]) and \
+        not any("nomn" in p.tag and "plur" in p.tag for p in _parses(name.split()[0])[:1])
 
 
 def _speaker_en(words: list[str]) -> tuple[str, str] | None:
@@ -424,6 +447,20 @@ def story_terms(rec: dict, lang: str) -> Counter:
     for w in words(head):
         c[w] += 2
     return c
+
+
+NODE_TERMS = 24       # words that stand for a day's story when the days' stories are joined (woland/storylines.py)
+NODE_SHARE = 0.25     # ... each in at least this share of the story's articles
+
+
+def common_terms(bags: list[Counter]) -> dict[str, float]:
+    """The words most of a story's articles have in common, with the share of the articles that have each."""
+    df = Counter()
+    for b in bags:
+        df.update(b.keys())
+    n = len(bags)
+    top = sorted(((w, c) for w, c in df.items() if c >= 2 and c / n >= NODE_SHARE), key=lambda x: (-x[1], x[0]))
+    return {w: round(c / n, 3) for w, c in top[:NODE_TERMS]}
 
 
 def stories(recs: list[dict], langs: list[str]) -> list[list[int]]:

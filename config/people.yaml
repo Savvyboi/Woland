@@ -1,0 +1,349 @@
+# The people with a page of their own on Woland (person.html), found by name in headlines and leads.
+#
+#   id        the page's address: person.html?p=<id>. Never change it once published.
+#   label     the name as each language's site writes it
+#   country   ISO code; for von der Leyen, Kallas and Rutte their home country, whatever office they hold
+#   ru, en    patterns, written as in lexicon.yaml ("рубио", "стубб*"). Surnames only, in every case form: Russian
+#             headlines seldom give more. Forms are spelt out where a stem would catch other words (мерц* → мерцание;
+#             a name in -ов has its feminine in -ова: "Медведева" is also the genitive of "Медведев", hence `unless`)
+#   not       phrases that name someone else: 'даниил* медведев*'
+#   unless    words that, anywhere in the headline or lead, mean a namesake: Medvedev with "теннис*"
+#   voice     the keys (woland/analysis.voice_key: the last word of the name) under which a headline quotes them
+#
+# No offices are given: they change, and the pages would be wrong the day after. Namesakes who are not told apart
+# by `not` or `unless` are counted: the pages say so. To add someone, add an entry; the whole archive is counted again
+# at the next build.
+
+people:
+
+  # Russia
+  - id: putin
+    label: {en: Putin, fi: Putin, sv: Putin}
+    country: RU
+    ru: ['путин', 'путина', 'путину', 'путиным', 'путине']
+    en: ['putin', 'putin''s']
+    voice: ['путин', 'putin']
+  - id: peskov
+    label: {en: Peskov, fi: Peskov, sv: Peskov}
+    country: RU
+    ru: ['песков', 'пескова', 'пескову', 'песковым', 'пескове']
+    en: ['peskov*']
+    voice: ['песков', 'peskov']
+  - id: lavrov
+    label: {en: Lavrov, fi: Lavrov, sv: Lavrov}
+    country: RU
+    ru: ['лавров', 'лаврова', 'лаврову', 'лавровым', 'лаврове']
+    en: ['lavrov*']
+    voice: ['лавров', 'lavrov']
+    not: ['лавров* вен*']
+    unless: ['кирилл*', 'сериал*', 'фигурист*']
+  - id: zakharova
+    label: {en: Zakharova, fi: Zaharova, sv: Zacharova}
+    country: RU
+    ru: ['захарова', 'захаровой', 'захарову']
+    en: ['zakharova*']
+    voice: ['захарова', 'zakharova']
+  - id: medvedev
+    label: {en: Medvedev, fi: Medvedev, sv: Medvedev}
+    country: RU
+    ru: ['медведев', 'медведева', 'медведеву', 'медведевым', 'медведеве']
+    en: ['medvedev*']
+    voice: ['медведев', 'medvedev']
+    not: ['даниил* медведев*', 'евгени* медведев*', 'daniil medvedev*']
+    unless: ['теннис*', 'ракетк*', 'atp', 'wta', 'корт*', 'турнир*', 'матч*', 'полуфинал*', 'финал*', 'сет*', 'us open', 'уимблдон*', 'ролан*', 'грушевск*', 'фигурист*', 'tennis']
+  - id: mishustin
+    label: {en: Mishustin, fi: Mišustin, sv: Misjustin}
+    country: RU
+    ru: ['мишустин*']
+    en: ['mishustin*']
+    voice: ['мишустин', 'mishustin']
+  - id: ushakov
+    label: {en: Ushakov, fi: Ušakov, sv: Usjakov}
+    country: RU
+    ru: ['ушаков', 'ушакова', 'ушакову', 'ушаковым', 'ушакове']
+    en: ['ushakov*']
+    voice: ['ушаков', 'ushakov']
+    not: ['адмирал* ушаков*']
+    unless: ['храм*', 'собор*', 'фрегат*', 'улиц*']
+  - id: ryabkov
+    label: {en: Ryabkov, fi: Rjabkov, sv: Rjabkov}
+    country: RU
+    ru: ['рябков', 'рябкова', 'рябкову', 'рябковым', 'рябкове']
+    en: ['ryabkov*']
+    voice: ['рябков', 'ryabkov']
+  - id: nebenzya
+    label: {en: Nebenzya, fi: Nebenzja, sv: Nebenzja}
+    country: RU
+    ru: ['небенз*']
+    en: ['nebenzia*', 'nebenzya*']
+    voice: ['небензя', 'nebenzia', 'nebenzya']
+  - id: belousov
+    label: {en: Belousov, fi: Belousov, sv: Belousov}
+    country: RU
+    ru: ['белоусов', 'белоусова', 'белоусову', 'белоусовым', 'белоусове']
+    en: ['belousov*']
+    voice: ['белоусов', 'belousov']
+  - id: gerasimov
+    label: {en: Gerasimov, fi: Gerasimov, sv: Gerasimov}
+    country: RU
+    ru: ['герасимов', 'герасимова', 'герасимову', 'герасимовым', 'герасимове']
+    en: ['gerasimov*']
+    voice: ['герасимов', 'gerasimov']
+    unless: ['актер*', 'актрис*', 'режиссер*', 'футбол*', 'хокке*']
+  - id: shoigu
+    label: {en: Shoigu, fi: Šoigu, sv: Sjojgu}
+    country: RU
+    ru: ['шойгу']
+    en: ['shoigu*']
+    voice: ['шойгу', 'shoigu']
+  - id: volodin
+    label: {en: Volodin, fi: Volodin, sv: Volodin}
+    country: RU
+    ru: ['володин', 'володина', 'володину', 'володиным', 'володине']
+    en: ['volodin*']
+    voice: ['володин', 'volodin']
+  - id: matviyenko
+    label: {en: Matviyenko, fi: Matvijenko, sv: Matvijenko}
+    country: RU
+    ru: ['матвиенко']
+    en: ['matviyenko*', 'matvienko*']
+    voice: ['матвиенко', 'matviyenko', 'matvienko']
+    not: ['игор* матвиенко']
+    unless: ['иванушк*', 'продюсер*', 'композитор*', 'группа', 'группы', 'певиц*', 'певц*']
+  - id: nabiullina
+    label: {en: Nabiullina, fi: Nabiullina, sv: Nabiullina}
+    country: RU
+    ru: ['набиуллин*']
+    en: ['nabiullina*']
+    voice: ['набиуллина', 'nabiullina']
+  - id: kadyrov
+    label: {en: Kadyrov, fi: Kadyrov, sv: Kadyrov}
+    country: RU
+    ru: ['кадыров', 'кадырова', 'кадырову', 'кадыровым', 'кадырове']
+    en: ['kadyrov*']
+    voice: ['кадыров', 'kadyrov']
+
+  # Ukraine
+  - id: zelensky
+    label: {en: Zelensky, fi: Zelenskyi, sv: Zelenskyj}
+    country: UA
+    ru: ['зеленский', 'зеленского', 'зеленскому', 'зеленским', 'зеленском']
+    en: ['zelensk*']
+    voice: ['зеленский', 'zelensky', 'zelenskyy', 'zelenskiy']
+  - id: budanov
+    label: {en: Budanov, fi: Budanov, sv: Budanov}
+    country: UA
+    ru: ['буданов', 'буданова', 'буданову', 'будановым', 'буданове']
+    en: ['budanov*']
+    voice: ['буданов', 'budanov']
+  - id: zaluzhny
+    label: {en: Zaluzhny, fi: Zalužnyi, sv: Zaluzjnyj}
+    country: UA
+    ru: ['залужный', 'залужного', 'залужному', 'залужным', 'залужном']
+    en: ['zaluzhn*']
+    voice: ['залужный', 'zaluzhny', 'zaluzhnyi']
+  - id: syrsky
+    label: {en: Syrsky, fi: Syrskyi, sv: Syrskyj}
+    country: UA
+    ru: ['сырский', 'сырского', 'сырскому', 'сырским', 'сырском']
+    en: ['syrsk*']
+    voice: ['сырский', 'syrsky', 'syrskyi']
+
+  # United States
+  - id: trump
+    label: {en: Trump, fi: Trump, sv: Trump}
+    country: US
+    ru: ['трамп', 'трампа', 'трампу', 'трампом', 'трампе']
+    en: ['trump', 'trump''s']
+    voice: ['трамп', 'trump']
+    not: ['мелани* трамп*', 'иванк* трамп*', 'дональд* трамп*-младш*']
+  - id: vance
+    label: {en: Vance, fi: Vance, sv: Vance}
+    country: US
+    ru: ['вэнс', 'вэнса', 'вэнсу', 'вэнсом', 'вэнсе']
+    en: ['vance*']
+    voice: ['вэнс', 'vance']
+  - id: rubio
+    label: {en: Rubio, fi: Rubio, sv: Rubio}
+    country: US
+    ru: ['рубио']
+    en: ['rubio*']
+    voice: ['рубио', 'rubio']
+  - id: witkoff
+    label: {en: Witkoff, fi: Witkoff, sv: Witkoff}
+    country: US
+    ru: ['уиткофф*']
+    en: ['witkoff*']
+    voice: ['уиткофф', 'witkoff']
+  - id: kushner
+    label: {en: Kushner, fi: Kushner, sv: Kushner}
+    country: US
+    ru: ['кушнер', 'кушнера', 'кушнеру', 'кушнером', 'кушнере']
+    en: ['kushner*']
+    voice: ['кушнер', 'kushner']
+  - id: hegseth
+    label: {en: Hegseth, fi: Hegseth, sv: Hegseth}
+    country: US
+    ru: ['хегсет*']
+    en: ['hegseth*']
+    voice: ['хегсет', 'hegseth']
+
+  # Europe
+  - id: stubb
+    label: {en: Stubb, fi: Stubb, sv: Stubb}
+    country: FI
+    ru: ['стубб*']
+    en: ['stubb', 'stubb''s']
+    voice: ['стубб', 'stubb']
+  - id: store
+    label: {en: Støre, fi: Støre, sv: Støre}
+    country: "NO"
+    ru: ['стере', 'стёре']
+    en: ['støre*', 'gahr store', 'norwegian pm store']
+    voice: ['стере', 'støre']
+  - id: kallas
+    label: {en: Kallas, fi: Kallas, sv: Kallas}
+    country: EE
+    ru: ['каллас']
+    en: ['kallas*']
+    voice: ['каллас', 'kallas']
+    not: ['мари* каллас']
+    unless: ['опер*', 'сопрано']
+  - id: von-der-leyen
+    label: {en: von der Leyen, fi: von der Leyen, sv: von der Leyen}
+    country: DE
+    ru: ['ляйен']
+    en: ['leyen*']
+    voice: ['ляйен', 'leyen']
+  - id: rutte
+    label: {en: Rutte, fi: Rutte, sv: Rutte}
+    country: NL
+    ru: ['рютте']
+    en: ['rutte*']
+    voice: ['рютте', 'rutte']
+  - id: macron
+    label: {en: Macron, fi: Macron, sv: Macron}
+    country: FR
+    ru: ['макрон', 'макрона', 'макрону', 'макроном', 'макроне']
+    en: ['macron*']
+    voice: ['макрон', 'macron']
+    not: ['брижит макрон']
+  - id: merz
+    label: {en: Merz, fi: Merz, sv: Merz}
+    country: DE
+    ru: ['мерц', 'мерца', 'мерцу', 'мерцем', 'мерце']
+    en: ['merz*']
+    voice: ['мерц', 'merz']
+  - id: burnham
+    label: {en: Burnham, fi: Burnham, sv: Burnham}
+    country: GB
+    ru: ['бернэм*', 'бернем*', 'бернхэм*', 'бернхем*']
+    en: ['burnham*']
+    voice: ['бернэм', 'бернем', 'burnham']
+  - id: tusk
+    label: {en: Tusk, fi: Tusk, sv: Tusk}
+    country: PL
+    ru: ['туск', 'туска', 'туску', 'туском', 'туске']
+    en: ['tusk', 'tusk''s']
+    voice: ['туск', 'tusk']
+  - id: nawrocki
+    label: {en: Nawrocki, fi: Nawrocki, sv: Nawrocki}
+    country: PL
+    ru: ['навроцк*']
+    en: ['nawrocki*']
+    voice: ['навроцкий', 'nawrocki']
+  - id: sikorski
+    label: {en: Sikorski, fi: Sikorski, sv: Sikorski}
+    country: PL
+    ru: ['сикорский', 'сикорского', 'сикорскому', 'сикорским', 'сикорском']
+    en: ['sikorski*']
+    voice: ['сикорский', 'sikorski']
+    not: ['игор* сикорск*']
+    unless: ['вертолет*', 'авиаконструктор*']
+  - id: magyar
+    label: {en: Magyar, fi: Magyar, sv: Magyar}
+    country: HU
+    ru: ['мадьяр', 'мадьяра', 'мадьяру', 'мадьяром', 'мадьяре']
+    en: ['magyar*']
+    voice: ['мадьяр', 'magyar']
+  - id: orban
+    label: {en: Orbán, fi: Orbán, sv: Orbán}
+    country: HU
+    ru: ['орбан', 'орбана', 'орбану', 'орбаном', 'орбане']
+    en: ['orban*', 'orbán*']
+    voice: ['орбан', 'orban', 'orbán']
+  - id: fico
+    label: {en: Fico, fi: Fico, sv: Fico}
+    country: SK
+    ru: ['фицо']
+    en: ['fico*']
+    voice: ['фицо', 'fico']
+  - id: meloni
+    label: {en: Meloni, fi: Meloni, sv: Meloni}
+    country: IT
+    ru: ['мелони']
+    en: ['meloni*']
+    voice: ['мелони', 'meloni']
+  - id: vucic
+    label: {en: Vučić, fi: Vučić, sv: Vučić}
+    country: RS
+    ru: ['вучич*']
+    en: ['vucic*', 'vučić*']
+    voice: ['вучич', 'vucic']
+  - id: sandu
+    label: {en: Sandu, fi: Sandu, sv: Sandu}
+    country: MD
+    ru: ['санду']
+    en: ['sandu*']
+    voice: ['санду', 'sandu']
+
+  # Others
+  - id: lukashenko
+    label: {en: Lukashenko, fi: Lukašenka, sv: Lukasjenka}
+    country: BY
+    ru: ['лукашенко']
+    en: ['lukashenko*']
+    voice: ['лукашенко', 'lukashenko']
+  - id: pashinyan
+    label: {en: Pashinyan, fi: Pašinjan, sv: Pasjinjan}
+    country: AM
+    ru: ['пашинян*']
+    en: ['pashinyan*']
+    voice: ['пашинян', 'pashinyan']
+  - id: aliyev
+    label: {en: Aliyev, fi: Alijev, sv: Alijev}
+    country: AZ
+    ru: ['алиев', 'алиева', 'алиеву', 'алиевым', 'алиеве']
+    en: ['aliyev*']
+    voice: ['алиев', 'aliyev']
+    unless: ['боец*', 'бойца', 'ufc', 'футбол*', 'борец*', 'борьб*', 'мма', 'дагестан*']
+  - id: erdogan
+    label: {en: Erdoğan, fi: Erdoğan, sv: Erdoğan}
+    country: TR
+    ru: ['эрдоган*']
+    en: ['erdogan*', 'erdoğan*']
+    voice: ['эрдоган', 'erdogan']
+  - id: netanyahu
+    label: {en: Netanyahu, fi: Netanjahu, sv: Netanyahu}
+    country: IL
+    ru: ['нетаньяху']
+    en: ['netanyahu*']
+    voice: ['нетаньяху', 'netanyahu']
+  - id: xi
+    label: {en: Xi Jinping, fi: Xi Jinping, sv: Xi Jinping}
+    country: CN
+    ru: ['цзиньпин*']
+    en: ['xi jinping*', 'xi', 'jinping*']
+    voice: ['цзиньпин', 'xi', 'jinping']
+  - id: modi
+    label: {en: Modi, fi: Modi, sv: Modi}
+    country: IN
+    ru: ['моди']
+    en: ['modi', 'modi''s']
+    voice: ['моди', 'modi']
+  - id: kim
+    label: {en: Kim Jong Un, fi: Kim Jong-un, sv: Kim Jong-un}
+    country: KP
+    ru: ['ким чен ын*']
+    en: ['kim jong*']
+    voice: ['ын', 'un']

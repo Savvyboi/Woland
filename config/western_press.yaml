@@ -1,0 +1,91 @@
+# The Western outlets whose reporting the Russian press passes on ("FT: …", "…, пишет Politico"), for the Analysis
+# page's "Western press" (woland/western.py).
+#
+#   id        a short name, used in the data files
+#   name      as shown
+#   country   ISO code of the outlet's home
+#   names     how headlines write it, matched as whole words and as spelt here, capitals included ("Welt" but not
+#             "welt"). Longer names are tried first, so "New York Times" is never also "Times".
+#
+# Western here means outlets of Europe (without Russia and Belarus), North America and Australia. A name that is also
+# an ordinary word or another outlet's ("Forbes", which has a Russian edition; "People"; "AC") is left out.
+
+outlets:
+  - {id: politico, name: Politico, country: US, names: [Politico, Политико]}
+  - {id: reuters, name: Reuters, country: GB, names: [Reuters, Рейтер]}
+  - {id: ft, name: Financial Times, country: GB, names: [Financial Times, FT]}
+  - {id: bloomberg, name: Bloomberg, country: US, names: [Bloomberg, Блумберг]}
+  - {id: wsj, name: Wall Street Journal, country: US, names: [The Wall Street Journal, Wall Street Journal, WSJ]}
+  - {id: nyt, name: New York Times, country: US, names: [The New York Times, New York Times, NYT]}
+  - {id: axios, name: Axios, country: US, names: [Axios]}
+  - {id: bild, name: Bild, country: DE, names: [Bild]}
+  - {id: cnn, name: CNN, country: US, names: [CNN]}
+  - {id: wp, name: Washington Post, country: US, names: [The Washington Post, Washington Post, WP, WaPo]}
+  - {id: telegraph, name: The Telegraph, country: GB, names: [The Daily Telegraph, Daily Telegraph, The Telegraph, Telegraph]}
+  - {id: ap, name: Associated Press, country: US, names: [Associated Press, AP]}
+  - {id: dpa, name: dpa, country: DE, names: [DPA, dpa]}
+  - {id: rapporteur, name: Rapporteur (Euractiv), country: BE, names: [Rapporteur]}
+  - {id: euractiv, name: Euractiv, country: BE, names: [Euractiv, EURACTIV]}
+  - {id: guardian, name: The Guardian, country: GB, names: [The Guardian, Guardian]}
+  - {id: nbc, name: NBC, country: US, names: [NBC News, NBC]}
+  - {id: nyp, name: New York Post, country: US, names: [New York Post, NY Post, NYP]}
+  - {id: welt, name: Die Welt, country: DE, names: [Die Welt, Welt]}
+  - {id: bfmtv, name: BFMTV, country: FR, names: [BFMTV, BFM TV]}
+  - {id: cbs, name: CBS, country: US, names: [CBS News, CBS]}
+  - {id: abc, name: ABC (US), country: US, names: [ABC News, ABC]}
+  - {id: afp, name: AFP, country: FR, names: [Agence France-Presse, AFP]}
+  - {id: lemonde, name: Le Monde, country: FR, names: [Le Monde, Monde]}
+  - {id: err, name: ERR, country: EE, names: [ERR]}
+  - {id: times, name: The Times, country: GB, names: [The Sunday Times, Sunday Times, The Times, Times]}
+  - {id: atlantic, name: The Atlantic, country: US, names: [The Atlantic, Atlantic]}
+  - {id: berliner, name: Berliner Zeitung, country: DE, names: [Berliner Zeitung, BZ]}
+  - {id: dailymail, name: Daily Mail, country: GB, names: [Daily Mail, DM]}
+  - {id: spiegel, name: Der Spiegel, country: DE, names: [Der Spiegel, Spiegel]}
+  - {id: yle, name: Yle, country: FI, names: [Yle, YLE]}
+  - {id: hs, name: Helsingin Sanomat, country: FI, names: [Helsingin Sanomat]}
+  - {id: is, name: Ilta-Sanomat, country: FI, names: [Ilta-Sanomat]}
+  - {id: iltalehti, name: Iltalehti, country: FI, names: [Iltalehti]}
+  - {id: euronews, name: Euronews, country: FR, names: [Euronews]}
+  - {id: elpais, name: El País, country: ES, names: [El Pais, El País]}
+  - {id: elmundo, name: El Mundo, country: ES, names: [El Mundo]}
+  - {id: efe, name: EFE, country: ES, names: [EFE]}
+  - {id: fox, name: Fox News, country: US, names: [Fox News, Fox]}
+  - {id: delfi, name: Delfi, country: LT, names: [Delfi]}
+  - {id: lrt, name: LRT, country: LT, names: [LRT]}
+  - {id: lsm, name: LSM, country: LV, names: [LSM]}
+  - {id: postimees, name: Postimees, country: EE, names: [Postimees]}
+  - {id: economist, name: The Economist, country: GB, names: [The Economist, Economist]}
+  - {id: sky, name: Sky News, country: GB, names: [Sky News, Sky]}
+  - {id: bbc, name: BBC, country: GB, names: [BBC, Би-би-си]}
+  - {id: repubblica, name: La Repubblica, country: IT, names: [La Repubblica, Repubblica]}
+  - {id: corriere, name: Corriere della Sera, country: IT, names: [Corriere della Sera, Corriere]}
+  - {id: ansa, name: ANSA, country: IT, names: [ANSA]}
+  - {id: newsweek, name: Newsweek, country: US, names: [Newsweek]}
+  - {id: figaro, name: Le Figaro, country: FR, names: [Le Figaro, Figaro]}
+  - {id: parisien, name: Le Parisien, country: FR, names: [Le Parisien, Parisien]}
+  - {id: sz, name: Süddeutsche Zeitung, country: DE, names: [Süddeutsche Zeitung, Sueddeutsche Zeitung, Süddeutsche, SZ]}
+  - {id: faz, name: FAZ, country: DE, names: [Frankfurter Allgemeine Zeitung, Frankfurter Allgemeine, FAZ]}
+  - {id: handelsblatt, name: Handelsblatt, country: DE, names: [Handelsblatt]}
+  - {id: rtl, name: RTL, country: DE, names: [RTL]}
+  - {id: spectator, name: The Spectator, country: GB, names: [The Spectator, Spectator]}
+  - {id: unherd, name: UnHerd, country: GB, names: [UnHerd, Unherd]}
+  - {id: tac, name: The American Conservative, country: US, names: [The American Conservative, American Conservative, TAC]}
+  - {id: rs, name: Responsible Statecraft, country: US, names: [Responsible Statecraft, RS]}
+  - {id: nationalinterest, name: The National Interest, country: US, names: [The National Interest, National Interest]}
+  - {id: foreignpolicy, name: Foreign Policy, country: US, names: [Foreign Policy]}
+  - {id: foreignaffairs, name: Foreign Affairs, country: US, names: [Foreign Affairs]}
+  - {id: hill, name: The Hill, country: US, names: [The Hill, Hill]}
+  - {id: twz, name: The War Zone, country: US, names: [The War Zone, TWZ]}
+  - {id: cnbc, name: CNBC, country: US, names: [CNBC]}
+  - {id: semafor, name: Semafor, country: US, names: [Semafor]}
+  - {id: nzz, name: NZZ, country: CH, names: [Neue Zürcher Zeitung, NZZ]}
+  - {id: steigan, name: Steigan, country: "NO", names: [Steigan.no, Steigan]}
+  - {id: nrk, name: NRK, country: "NO", names: [NRK]}
+  - {id: svt, name: SVT, country: SE, names: [SVT]}
+  - {id: aftonbladet, name: Aftonbladet, country: SE, names: [Aftonbladet]}
+  - {id: expressen, name: Expressen, country: SE, names: [Expressen]}
+  - {id: myslpolska, name: Myśl Polska, country: PL, names: [Myśl Polska, Mysl Polska]}
+  - {id: rzeczpospolita, name: Rzeczpospolita, country: PL, names: [Rzeczpospolita]}
+  - {id: onet, name: Onet, country: PL, names: [Onet]}
+  - {id: rmf, name: RMF FM, country: PL, names: [RMF FM, RMF]}
+  - {id: euobserver, name: EUobserver, country: BE, names: [EUobserver]}
