@@ -261,3 +261,25 @@ def test_fetcher_cookies_are_sent_only_to_their_site():
     other.prepare_cookies(jar)
     assert own.headers.get("Cookie") == "unity_pause_sso=1"
     assert "Cookie" not in other.headers
+
+
+def test_a_bot_check_in_place_of_a_sitemap_index_is_reported(fake):
+    # Komsomolskaya Pravda, from 8 December 2026: status 200, a spinner and a script, for every address
+    page = '<html><body><div class="gorizontal-vertikal"><img src="data:image/gif;base64,R0"></div></body></html>'
+    src = {"url": "https://k.ru/sitemap.xml.gz", "child": r"news_\d+\.xml$"}
+    with pytest.raises(SourceError, match="bot check"):
+        source_sitemap_index(fake({"https://k.ru/sitemap.xml.gz": page}), src, DAY, DAY)
+    with pytest.raises(SourceError, match="no sitemaps listed"):
+        source_sitemap_index(fake({"https://k.ru/sitemap.xml.gz": "<sitemapindex></sitemapindex>"}), src, DAY, DAY)
+
+
+def test_the_weekly_check_fails_only_over_news(monkeypatch, capsys):
+    from dataclasses import replace
+
+    from woland import check
+    o = outlet([])
+    dead = replace(o, id="dead", known_unreachable=True)
+    for health, code in (([check.Health(o, found=1), check.Health(dead)], 0), ([check.Health(o), check.Health(dead)], 1)):
+        monkeypatch.setattr(check, "run", lambda outlets, day, health=health: health)
+        assert check.main([o, dead], DAY) == code
+        assert "n/a dead" in capsys.readouterr().out   # listed all the same
