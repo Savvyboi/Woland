@@ -191,6 +191,8 @@ def source_sitemap_index(fetcher, src, start, end):
     if not r.ok:
         raise SourceError(f"{src['url']}: {r.status or r.error}")
     _, children = parse_sitemap(r.text)
+    if not children:  # (KP's bot check answers 200: from 8 December 2026 it passed for a sitemap without news)
+        raise SourceError(f"{src['url']}: {'bot check' if r.challenged() else 'no sitemaps listed'}")
     years = sorted({d.year for d in daterange(start, end)}, reverse=True)
     pats = [re.compile(fill(src["child"], date(y, 1, 1), escape=True)) for y in years] \
         if "{y}" in src["child"] else [re.compile(src["child"])]
@@ -403,6 +405,8 @@ def source_wayback(fetcher, src, start, end):
         if not r.ok:
             raise SourceError(f"walk anchor {src['walk']}: {r.status or r.error}")
         ids = [int(x) for x in re.findall(re.escape(prefix) + r"(\d{4,})", r.text)]
+        if not ids and r.challenged():
+            raise SourceError(f"walk anchor {src['walk']}: bot check")
         if not ids:
             raise SourceError(f"walk anchor {src['walk']}: no ids under {prefix}")
         block, digits = int(src.get("block", 1000)), len(str(min(ids)))

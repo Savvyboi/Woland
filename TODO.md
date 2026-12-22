@@ -27,8 +27,14 @@ Open work for future sessions, most urgent first. State of the archive when this
 - [ ] **Izvestia's sitemap index answers GitHub 403 every other night or so** (16, 18–20, 22 and 25 November
       2026); the nights it answers, the week is read back (21 November: 2,049 articles), so no day is lost yet.
       If it stops answering for a week, look for another listing.
-- [ ] The weekly outlet check fails every week because Sputnik never answers (and MK or Gazeta.ru time out on
-      some days): the failure says nothing new. Consider not counting outlets whose failure is already known.
+- [ ] **Komsomolskaya Pravda shows GitHub a bot check since 8 December 2026** (also on 5 December): every address,
+      robots.txt included, answers 200 with a spinner and a script (read from GitHub on 22 December). Woland took
+      it for an empty sitemap, so two weeks without KP went unreported; now it is reported ("bot check"). No way
+      round it is tried (ground rules). To decide (the user): read KP from the Internet Archive's copies, as
+      Tsargrad and Sputnik are; the walk through its ids needs another starting point than its live sitemap.
+- [ ] The weekly outlet check failed nearly every week because Sputnik never answers. Since 22 December 2026 outlets
+      marked `known_unreachable` (Sputnik, KP) are tried and listed but do not fail it: a failure is news again.
+      Take the mark off when one answers.
 
 Done on 18 October – 25 November:
 - **RT English** from its new address (rt-english.com): 13–17 October were filled by the next nightly runs

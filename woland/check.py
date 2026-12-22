@@ -5,7 +5,7 @@ as the collector would (from the Internet Archive's copy when the outlet does no
 outlet read from its feeds only, it also tries what Woland does not use — an article page, robots.txt, the
 sitemap — to see whether they still refuse. Prints a table (and a Markdown summary on GitHub Actions),
 optionally keeps the results in a JSON file (data/state/check.json on GitHub), and returns a non-zero exit
-code if an enabled outlet is broken.
+code if an enabled outlet is broken, unless it is known not to answer (`known_unreachable` in outlets.yaml).
 """
 from __future__ import annotations
 
@@ -40,7 +40,8 @@ class Health:
         return self.found > 0 and (self.tried == 0 or self.read > 0)
 
     def as_dict(self) -> dict:
-        return {"ok": self.ok, "enabled": self.outlet.enabled, "found": self.found, "on_day": self.on_day,
+        return {"ok": self.ok, "enabled": self.outlet.enabled,
+                "known_unreachable": self.outlet.known_unreachable, "found": self.found, "on_day": self.on_day,
                 "read": self.read, "tried": self.tried, "archived": self.archived, "sample": self.sample,
                 "problems": self.problems[:5], "probes": self.probes}
 
@@ -100,6 +101,15 @@ def run(outlets: list[Outlet], day: date) -> list[Health]:
         return list(ex.map(lambda o: check_outlet(o, day, lex), outlets))
 
 
+def _state(h: Health) -> str:
+    """ok | off (not enabled) | known (known not to answer, so no news) | broken"""
+    if h.ok:
+        return "ok"
+    if not h.outlet.enabled:
+        return "off"
+    return "known" if h.outlet.known_unreachable else "broken"
+
+
 def _pages(h: Health) -> str:
     if not h.tried:
         return "feed"
@@ -113,7 +123,7 @@ def _probes(h: Health) -> str:
 def report(results: list[Health], day: date) -> str:
     lines = [f"Outlet health for {day} (articles discovered · announced for that day · sample pages read)", ""]
     for h in results:
-        state = "ok " if h.ok else ("off" if not h.outlet.enabled else "BAD")
+        state = {"ok": "ok ", "off": "off", "known": "n/a", "broken": "BAD"}[_state(h)]
         lines.append(f"  {state} {h.outlet.id:11} {h.found:5} {h.on_day:5}  {_pages(h):13}  {h.sample[:70]}")
         if h.probes:
             lines.append(f"        · not used: {_probes(h)}")
@@ -125,7 +135,7 @@ def report(results: list[Health], day: date) -> str:
 def markdown(results: list[Health], day: date) -> str:
     rows = ["| | Outlet | Found | That day | Pages read | Sample headline / problems |", "|---|---|---:|---:|---|---|"]
     for h in results:
-        mark = "✅" if h.ok else ("⏸️" if not h.outlet.enabled else "❌")
+        mark = {"ok": "✅", "off": "⏸️", "known": "💤", "broken": "❌"}[_state(h)]
         text = h.sample[:80] if h.ok else "; ".join(h.problems[:2])[:160]
         if h.probes:
             text += f" (not used: {_probes(h)})"
@@ -156,7 +166,7 @@ def main(outlets: list[Outlet], day: date, json_path: str | None = None) -> int:
             fh.write(markdown(results, day))
     if json_path:
         save(results, day, json_path)
-    broken = [h.outlet.id for h in results if h.outlet.enabled and not h.ok]
+    broken = [h.outlet.id for h in results if _state(h) == "broken"]
     if broken:
         print(f"\nbroken: {', '.join(broken)}")
     return 1 if broken else 0

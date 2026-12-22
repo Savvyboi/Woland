@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: "22"
-      - run: pip install -r requirements.txt pytest
+      - run: pip install -r requirements.txt pytest duckdb   # (duckdb: the Query Lab's queries)
       # Python units, the website's search code run in Node against a freshly built site, the interface
       # strings in all three languages, and the collected archive in data/.
       - run: python -m pytest -q

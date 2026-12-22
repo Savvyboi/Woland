@@ -471,7 +471,7 @@ def test_the_query_labs_presets_run(built_site):
     con = duckdb.connect()
     con.sql(f"CREATE VIEW articles AS SELECT * FROM read_parquet([{files}])")
     con.sql(f"CREATE VIEW complete AS SELECT * FROM articles WHERE day <= DATE '{man['complete_through']}' AND NOT machine")
-    assert con.sql("SELECT count(*) FROM complete").fetchone()[0] == 6 * 6 + 1
+    assert con.sql("SELECT count(*) FROM complete").fetchall()[0][0] == 6 * 6 + 1
     for name, sql in presets:
         con.sql(sql).fetchall()
 
@@ -577,3 +577,14 @@ def test_the_today_page_says_what_the_day_held_without_javascript(built_site):
         text = page.read_text(encoding="utf-8")
         assert text.count('property="og:title"') == 1 and 'content="assets/img/og-card.png"' in text, page.name
     assert (built_site / "assets" / "img" / "og-card.png").stat().st_size > 10_000
+
+
+def test_every_page_is_in_the_contents_with_a_title():
+    """Each page can be reached from the masthead, and its browser title exists (tests/test_site.py compares the
+    languages): the Query Lab was linked from the Method page only until December 2026."""
+    masthead = (SITE / "partials" / "masthead.html").read_text(encoding="utf-8")
+    strings = (SITE / "assets" / "js" / "i18n.js").read_text(encoding="utf-8")
+    for page in SITE.glob("*.html"):
+        name = "today" if page.stem == "index" else page.stem
+        assert f'data-page="{name}"' in masthead, name
+        assert strings.count(f'"title.{name}":') == 3, name

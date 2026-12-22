@@ -58,6 +58,8 @@ class Outlet:
     # When the outlet refuses its pages (403 or a bot check), read the Internet Archive's copy of them instead,
     # where the Archive has captured them (its `wayback` source finds which). Tsargrad from 17 November 2026.
     archive_if_refused: bool = False
+    # Known not to answer GitHub (its note says so): the weekly check lists it, but does not fail over it.
+    known_unreachable: bool = False
     audience: str = "domestic"   # domestic | foreign (AUDIENCES), set for every outlet in outlets.yaml
 
     def is_machine(self, rec: dict) -> bool:
@@ -136,6 +138,7 @@ def load_outlets(path: Path | None = None, include_disabled: bool = False) -> li
             budget=float(o["budget"]) if o.get("budget") else None, gaps=dict(o.get("gaps") or {}),
             video=o.get("video"), former=list(o.get("former") or []), machine=o.get("machine"),
             archive_if_refused=bool(o.get("archive_if_refused", False)), audience=o["audience"],
+            known_unreachable=bool(o.get("known_unreachable", False)),
         )
         if outlet.enabled or include_disabled:
             outlets.append(outlet)
