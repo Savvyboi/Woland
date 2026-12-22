@@ -4,6 +4,7 @@ import {
   groupVar, articleCard, textModeToggle, fromExample, archiveSearch, showError, GROUPS, isOpenDay, downloadBlob, sourceStamp,
 } from "./core.js";
 import { lineChart, heatmap, barList, withTable, tableOf, withExport } from "./charts.js";
+import { loadEvents, withEvents } from "./events.js";
 import { feedLink } from "./feeds.js";
 import { oneOf, permalinkButton, setParam } from "./urlstate.js";
 
@@ -11,6 +12,7 @@ initChrome("narratives");
 const side = $("#side");
 const main = $("#narrative");
 let series = null;
+let events = [];
 const params = new URLSearchParams(location.search);
 let range = oneOf(params.get("r"), ["7", "30", "90", "all"], "30");
 let includeOpen = params.get("open") === "1";   // days still being collected: left out unless asked for
@@ -253,12 +255,12 @@ async function renderNarrative(id) {
   if (m) {
     // two framings on one scale: their 7-day averages, each as a share of the same articles
     const avgB = rolling(other.hits, other.totals);
-    lineChart(c1, { days, yFormat: fmt, openFrom,
+    withEvents(p1, c1, days, events, (box, marks) => lineChart(box, { days, yFormat: fmt, openFrom, events: marks,
       tipExtra: (i) => t("compare.tip", { a: fmtInt(all.hits[i]), b: fmtInt(other.hits[i]), n: fmtInt(all.totals[i]), k: fmtInt(all.outlets[i]) }),
       series: [
         { label: tl(n.label), color: "var(--s1)", values: avg, width: 2.5 },
         { label: tl(m.label), color: "var(--s2)", values: avgB, width: 2.5 },
-      ] });
+      ] }));
     withTable(p1, c1, () => tableOf(days, [
       { label: `${tl(n.label)}: ${t("col.matching")}`, values: all.hits, fmt: fmtInt },
       { label: `${tl(m.label)}: ${t("col.matching")}`, values: other.hits, fmt: fmtInt },
@@ -267,12 +269,12 @@ async function renderNarrative(id) {
       { label: `${tl(m.label)}: ${t("series.avg7")}`, values: avgB },
     ], fmt, openNote));
   } else {
-    lineChart(c1, { days, yFormat: fmt, openFrom,
+    withEvents(p1, c1, days, events, (box, marks) => lineChart(box, { days, yFormat: fmt, openFrom, events: marks,
       tipExtra: (i) => denom(all, i),
       series: [
         { label: t("series.daily"), color: "var(--gilt-dim)", values: daily, dots: true, line: false, r: 2.5 },
         { label: t("series.avg7"), color: "var(--gilt)", values: avg, width: 2.5 },
-      ] });
+      ] }));
     withTable(p1, c1, () => tableOf(days, [
       { label: t("col.matching"), values: all.hits, fmt: fmtInt },
       { label: t("col.all"), values: all.totals, fmt: fmtInt },
@@ -363,11 +365,13 @@ function route() {
 
 async function start() {
   try {
+    const eventsP = loadEvents();
     const seriesP = getJSON("series.json");   // alongside meta.json, not after it
     await loadMeta();
     fillFooter();
     if (!META.last) { main.replaceChildren(el("p", { class: "empty" }, t("empty.nodata"))); return; }
     series = await seriesP;
+    events = await eventsP;
     vs = oneOf(vs, META.narratives.map((x) => x.id), "");
     window.addEventListener("hashchange", () => { route(); main.scrollIntoView({ block: "start" }); });
     route();

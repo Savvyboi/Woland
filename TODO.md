@@ -154,6 +154,15 @@ translated as they are collected, and `woland translate` (the nightly step) fill
 
 ## 5. Site
 
+- [ ] **Stories, People, Western press, events, alerts and reading lists** (added 22 December 2026):
+      - The Finnish and Swedish strings, the event texts in `config/events.yaml` and the new Method sections need a
+        native speaker's review.
+      - `config/events.yaml` is kept by hand and ends on 17 December 2026: add large events as they happen, each
+        with a source.
+      - The thresholds in `woland/alerts.py` were set on September and October 2026 (37 alerts in two months).
+        Look at them again after a quarter.
+      - Stories running for weeks (Merz, Bryansk, Hormuz) are recurring subjects joined by shared words; the page
+        says so. A stricter rule split real stories too (tried on 22 December).
 - [ ] **Analysis page (added 18 October 2026, the user's request).** Who speaks, stories and who goes first,
       countries, the outlets' own tags (`woland/analysis.py`, `site/assets/js/analysis.js`). Still to do:
       - **Keep the previous headline when an outlet rewrites one** (the user said yes on 18 October): a collection

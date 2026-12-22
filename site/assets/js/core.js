@@ -2,6 +2,7 @@
 import { t, tl, lang, setLang, applyI18n, LANGS, LOCALES } from "./i18n.js";
 import { compileLexicon, spans } from "./lexicon.js";
 import { toast } from "./urlstate.js";
+import * as reading from "./reading.js";
 
 export { t, tl };
 export const $ = (sel, root = document) => root.querySelector(sel);
@@ -230,6 +231,9 @@ export function initChrome(page) {
     });
   }
   applyI18n();
+  paintReadingLink();
+  addEventListener("storage", (e) => { if (e.key === reading.KEY) paintReadingLink(); });   // changed in another tab
+  document.addEventListener("readingchange", paintReadingLink);
   document.title = `Woland — ${t(`title.${page}`)}`;  // (Today and Narratives name their day or framing once loaded)
   compactHead(page);
 }
@@ -250,6 +254,7 @@ function compactHead(page) {
   }
   if (!seen) return;
   head.classList.add("compact");
+  if (!$(".epigraph", head)) return;
   const more = el("button", { class: "linkish reveal", type: "button" }, t("chapter.epigraph"));
   more.addEventListener("click", () => {
     head.classList.remove("compact");
@@ -496,6 +501,7 @@ export function articleCard(doc, opts = {}) {
     o.lang !== lang ? el("a", { href: translateUrl(doc.u), rel: "noopener noreferrer nofollow", target: "_blank" }, `${t("article.translate")} ↗`) : null,
     el("button", { class: "linkish", type: "button", onclick: () => openCite(doc) }, t("article.cite")),
     el("button", { class: "linkish", type: "button", onclick: () => copyQuote(doc) }, t("article.quote")),
+    opts.noSave ? null : saveButton(doc),
   );
   kids.push(links);
   // drawn when first opened: an archive page holds many cards
@@ -505,6 +511,52 @@ export function articleCard(doc, opts = {}) {
   });
   kids.push(details);
   return el("li", { class: "article" }, kids);
+}
+
+/** Save the article to the reading list, or take it off (reading.js: kept in this browser). */
+function saveButton(doc) {
+  const btn = el("button", { class: "linkish save", type: "button" });
+  const paint = () => {
+    const on = reading.isSaved(reading.load(), doc.u);
+    btn.textContent = `${on ? "★" : "☆"} ${t(on ? "reading.saved" : "reading.save")}`;
+    btn.setAttribute("aria-pressed", String(on));
+  };
+  btn.addEventListener("click", () => {
+    const state = reading.load();
+    const on = reading.isSaved(state, doc.u);
+    const next = on ? reading.remove(state, doc.u) : reading.add(state, keepable(doc), new Date().toISOString());
+    if (!reading.save(next)) { toast(el, t("reading.full")); return; }
+    toast(el, on ? t("reading.removed") : t("reading.added", { list: reading.current(next).name || t("reading.default") }));
+    paint();
+    paintReadingLink();
+  });
+  paint();
+  return btn;
+}
+
+/** The article as a list keeps it: framings and topics by id, since their places in the lexicon can change. */
+function keepable(doc) {
+  const { ks, sn, sne, g, ...rest } = doc;
+  const nid = (k) => narrativeAt(Number(k))?.id;
+  const named = (by) => Object.fromEntries(Object.entries(by || {}).map(([k, v]) => [nid(k), v]).filter(([id]) => id));
+  return { ...rest, n: (ks || []).map(nid).filter(Boolean), sn: named(sn), sne: named(sne) };
+}
+
+/** A kept article back as articleCard, citations and recordOf take it. */
+export function fromKept(kept) {
+  const at = (id) => narrative(id)?.idx;
+  const placed = (by) => Object.fromEntries(Object.entries(by || {}).map(([id, v]) => [at(id), v]).filter(([k]) => k !== "undefined"));
+  return { ...kept, ks: (kept.n || []).map(at).filter((k) => k !== undefined), sn: placed(kept.sn), sne: placed(kept.sne), g: {} };
+}
+
+/** The masthead's link to the reading list, with how many articles it holds. */
+function paintReadingLink() {
+  const a = $("#reading-link");
+  if (!a) return;
+  const n = reading.count(reading.load());
+  a.textContent = n ? `★ ${fmtInt(n)}` : "☆";
+  a.title = t("reading.link");
+  a.setAttribute("aria-label", n ? t("reading.link.n", { n: fmtInt(n) }) : t("reading.link"));
 }
 
 // ── Citations ───────────────────────────────────────────────────────────────

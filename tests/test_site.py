@@ -247,7 +247,7 @@ def test_hours_between_readings_of_a_feed_that_rolled_over_are_listed(archive):
 def test_every_page_is_assembled_from_the_partials(built_site):
     pages = sorted(p.name for p in SITE.glob("*.html"))
     assert pages == ["analysis.html", "archive.html", "brief.html", "index.html", "lab.html", "method.html",
-                     "narratives.html", "outlets.html"]
+                     "narratives.html", "outlets.html", "person.html", "reading.html", "story.html"]
     for name in pages:
         html = (built_site / name).read_text(encoding="utf-8")
         assert "include:" not in html and 'class="masthead"' in html, name
@@ -288,6 +288,33 @@ def test_analysis_counts_completed_days_only(built_site):
     assert list(monthly["months"]) == ["2026-09"] and monthly["months"]["2026-09"]["outlets"] == src["outlets"]
     tags = json.loads((folder / "tags" / "all.json").read_text(encoding="utf-8"))
     assert tags["outlets"] == {}                                 # the test records carry no tags or sections
+
+
+def test_the_data_of_the_story_people_western_press_and_alert_pages(built_site):
+    """Over completed days only (1–6 September): nothing of the 7th and 8th, which are still being collected."""
+    data = built_site / "data"
+    read = lambda p: json.loads((data / p).read_text(encoding="utf-8"))  # noqa: E731
+    threads = read("threads/index.json")
+    assert threads["rows"] == [] and threads["through"] == "2026-09-06"    # two outlets: no story reaches four
+    assert read("threads/day/2026-09-03.json") == {}
+    index = read("people/index.json")
+    assert index["days"][-1] == "2026-09-06"
+    lavrov = read("people/lavrov.json")
+    assert lavrov["n"] == 6 and lavrov["quoted"] == [1] * 6 and lavrov["v"] == {"ru": {"обвинил": 6}} and lavrov["q"] == "лавров"
+    assert next(r for r in index["rows"] if r["id"] == "lavrov")["d"] == [1] * 6
+    west = read("analysis/west/all.json")
+    assert west["days"][-1] == "2026-09-06" and west["rows"] == []
+    alerts = read("alerts.json")
+    assert alerts["alerts"] == [] and alerts["rules"]["framing"]["min_n"] >= 20       # too few days to know what is usual
+    assert atom(built_site / "feeds" / "alerts.xml")[1] == []
+    assert read("events.json")[0]["date"].startswith("2026-09")
+
+
+@needs_node
+def test_reading_lists_and_chart_events(built_site):
+    res = subprocess.run([NODE, str(ROOT / "tests" / "js" / "reading_harness.mjs"), str(built_site)],
+                         capture_output=True, text=True, encoding="utf-8")
+    assert res.returncode == 0, res.stderr
 
 
 def test_machine_written_items_are_searchable_but_never_counted(built_site):

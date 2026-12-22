@@ -3,17 +3,19 @@
 // (write_analysis) over completed days only.
 import {
   $, el, t, META, loadMeta, getJSON, getGz, initChrome, fillFooter, fmtInt, fmtPct, fmtDay, outlet,
-  groupVar, articleCard, fromExample, archiveSearch, showError, debounce, countryName, narrative, tl, fmtStamp, copyUrl,
+  groupVar, articleCard, fromExample, archiveSearch, showError, debounce, countryName, narrative, tl, fmtStamp, fmtRatio, copyUrl,
 } from "./core.js";
 import { sparkline, barList, columnChart, withTable } from "./charts.js";
 import { oneOf, permalinkButton, setParam } from "./urlstate.js";
 import { lang, LOCALES } from "./i18n.js";
 import { feedButton } from "./feeds.js";
+import { plate, seg, simpleTable } from "./parts.js";
 
 initChrome("analysis");
 const main = $("#analysis");
 const tabsNav = $("#tabs");
-const TABS = ["voices", "sources", "stories", "countries", "tags", "rewrites"];
+const TABS = ["voices", "sources", "west", "stories", "countries", "tags", "rewrites"];
+const PAGES = [["story.html", "analysis.page.story"], ["person.html", "analysis.page.person"]];   // analyses with pages of their own
 const params = new URLSearchParams(location.search);
 const state = {
   w: ["7", "30", "all"].includes(params.get("r")) ? params.get("r") : "30",
@@ -30,22 +32,6 @@ const sum = (a) => a.reduce((x, y) => x + y, 0);
 
 const tab = () => (TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "voices");
 
-function plate(no, title, sub, ...body) {
-  return el("figure", { class: "plate" },
-    el("figcaption", {}, el("span", { class: "plate-no" }, `${t("plate")} ${no}`), el("span", { class: "plate-title" }, title),
-      el("span", { class: "plate-tools" }), sub ? el("span", { class: "plate-sub" }, sub) : null), ...body);
-}
-
-function seg(label, options, value, onPick) {
-  const box = el("div", { class: "seg", role: "group", "aria-label": label });
-  for (const [v, text] of options) {
-    const b = el("button", { type: "button", "aria-pressed": String(v === value) }, text);
-    b.addEventListener("click", () => onPick(v));
-    box.append(b);
-  }
-  return el("div", { class: "field" }, label, box);
-}
-
 function periodNote(data) {
   const d = data.days;
   if (!d.length) return el("p", { class: "syntax window-note" }, t("analysis.nodays"));
@@ -60,7 +46,7 @@ function periodControl() {
 function renderTabs() {
   const cur = tab();
   tabsNav.replaceChildren(...TABS.map((k) => el("a", { href: `#${k}`, "aria-current": k === cur ? "page" : null },
-    t(`analysis.tab.${k}`))), permalinkButton(el, t));
+    t(`analysis.tab.${k}`))), ...PAGES.map(([href, k]) => el("a", { class: "away", href }, `${t(k)} →`)), permalinkButton(el, t));
 }
 
 const searchLink = (data, extra) => archiveSearch({ ...extra, from: data.days[0], to: data.days[data.days.length - 1] });
@@ -74,9 +60,13 @@ function change(n, prev) {
     `${r > 0 ? "▲" : "▼"} ${new Intl.NumberFormat(LOCALES[lang] || "en-GB", { style: "percent", maximumFractionDigits: 0, signDisplay: "always" }).format(r)}`);
 }
 
+let personOf = new Map();   // a speaker's key → the page about them (person.html)
+
 // ── Voices ──────────────────────────────────────────────────────────────────
 async function renderVoices() {
-  const [data, verbs] = await Promise.all([getJSON(`analysis/voices/${state.w}.json`), getJSON("analysis/verbs.json")]);
+  const [data, verbs, known] = await Promise.all([getJSON(`analysis/voices/${state.w}.json`), getJSON("analysis/verbs.json"),
+    getJSON("people/index.json").catch(() => ({ rows: [] }))]);
+  personOf = new Map(known.rows.flatMap((p) => p.voice.map((k) => [k, p.id])));
   const kindOf = (v) => (v === ":" ? "quotes" : verbs.verbs[v] || "says");
   const kinds = data.kinds[state.vlang] || {};
   const rows = (data.voices[state.vlang] || []).filter((r) => state.kind === "all" || r.y === state.kind);
@@ -143,12 +133,6 @@ function stackBar(parts) {
     parts.filter((p) => p.v).map((p) => el("span", { style: { width: `${(p.v / total) * 100}%`, background: p.color }, title: `${p.label}: ${fmtInt(p.v)} (${pctOf(p.v / total)})` })));
 }
 
-function simpleTable(head, rows) {
-  return el("table", { class: "table-view" },
-    el("thead", {}, el("tr", {}, head.map((h) => el("th", { scope: "col" }, h)))),
-    el("tbody", {}, rows.map((r) => el("tr", {}, el("th", { scope: "row" }, r[0]), r.slice(1).map((c) => el("td", {}, c))))));
-}
-
 function voiceRow(r, data, kindOf) {
   const byKind = {};
   for (const [v, n] of Object.entries(r.v)) byKind[kindOf(v)] = (byKind[kindOf(v)] || 0) + n;
@@ -168,7 +152,8 @@ function voiceRow(r, data, kindOf) {
       el("p", { class: "syntax" }, el("b", {}, `${t("voices.verbs")}: `), el("span", { lang: state.vlang }, verbsShown)),
       el("p", { class: "syntax" }, el("b", {}, `${t("voices.outlets")}: `), Object.entries(r.o).map(([o, n]) => `${outlet(o).name} ${fmtInt(n)}`).join(", ")),
       ex ? el("ul", { class: "articles" }, articleCard(fromExample(ex, ex.d), { noTags: true })) : null,
-      el("p", { class: "syntax" }, el("a", { href: searchLink(data, { q: r.y === "person" ? r.name.split(" ").pop() : r.name, l: state.vlang }) }, `${t("voices.search")} →`))));
+      el("p", { class: "syntax" }, el("a", { href: searchLink(data, { q: r.y === "person" ? r.name.split(" ").pop() : r.name, l: state.vlang }) }, `${t("voices.search")} →`),
+        personOf.has(r.k) ? [" · ", el("a", { href: `person.html?p=${personOf.get(r.k)}` }, `${t("voices.person")} →`)] : null)));
   });
   return el("li", {}, details);
 }
@@ -229,21 +214,26 @@ async function renderStories() {
 
   if (!day) { dayBox.replaceChildren(el("p", { class: "empty" }, "—")); return; }
   let list = [];
-  try { list = (await getGz(`analysis/stories/day/${day}.json.gz`)) || []; } catch (_) { /* no file */ }
+  let lines = {};   // the first article of a story → the story across days it belongs to
+  try {
+    [list, lines] = await Promise.all([getGz(`analysis/stories/day/${day}.json.gz`), getJSON(`threads/day/${day}.json`).catch(() => ({}))]);
+    list = list || [];
+  } catch (_) { /* no file */ }
   const ul = el("ol", { class: "stories" });
-  for (const st of list.slice(0, 60)) ul.append(storyItem(st, day));
+  for (const st of list.slice(0, 60)) ul.append(storyItem(st, lines[st.m[0].u]));
   dayBox.replaceChildren(list.length ? ul : el("p", { class: "empty" }, "—"));
 }
 
 function minutesOf(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
 
-function storyItem(st, day) {
+function storyItem(st, line) {
   const first = st.m[0];
   const head = first.te || first.t;
   const t0 = minutesOf(first.p);
   const details = el("details", {},
     el("summary", {}, el("span", { class: "n" }, fmtInt(st.n)), el("span", { class: "head", lang: first.te ? "en" : outlet(first.o).lang }, head),
-      el("span", { class: "first" }, t("stories.firstby", { o: outlet(first.o).name, time: first.p }))));
+      el("span", { class: "first" }, line ? el("span", { class: "state-pill", title: t("stories.line") }, t("stories.line.mark")) : null,
+        t("stories.firstby", { o: outlet(first.o).name, time: first.p }))));
   details.addEventListener("toggle", () => {
     if (!details.open || details.children.length > 1) return;
     details.append(el("ol", { class: "timeline" }, st.m.map((m, k) => {
@@ -253,7 +243,8 @@ function storyItem(st, day) {
         el("span", { class: "outlet" }, el("span", { class: "swatch", style: { background: groupVar(outlet(m.o).group) }, "aria-hidden": "true" }), outlet(m.o).name),
         el("span", { class: "what" }, el("a", { href: m.u, rel: "noopener noreferrer nofollow", target: "_blank", lang: outlet(m.o).lang }, m.t),
           m.te && outlet(m.o).lang !== "en" ? el("small", { lang: "en" }, el("abbr", { class: "mt", title: t("article.mt.title") }, t("article.mt")), m.te) : null));
-    })), st.a > st.n ? el("p", { class: "syntax" }, t("stories.more", { n: fmtInt(st.a), k: fmtInt(st.n) })) : null);
+    })), st.a > st.n ? el("p", { class: "syntax" }, t("stories.more", { n: fmtInt(st.a), k: fmtInt(st.n) })) : null,
+      line ? el("p", { class: "syntax" }, el("a", { href: `story.html?id=${line}` }, `${t("stories.line")} →`)) : null);
   });
   return el("li", {}, details);
 }
@@ -469,6 +460,90 @@ async function renderSources() {
     data.edges.map((e) => [srcName(e), outlet(e.o).name, fmtInt(e.n)])));
 }
 
+// ── The Western press as the Russian press shows it ─────────────────────────
+const WEST_ROWS = 12, WEST_COLS = 9;
+
+async function renderWest() {
+  const data = await getJSON(`analysis/west/${state.w}.json`);
+  const name = (id) => data.names[id]?.name || id;
+  const kids = [
+    el("p", { class: "lede-small" }, t("west.lede", { n: fmtInt(data.n), outlets: fmtInt(data.outlets) })),
+    el("div", { class: "filters" }, periodControl()),
+    periodNote(data),
+  ];
+  const list = el("ol", { class: "voices west" });
+  const more = el("button", { class: "btn", type: "button" }, t("voices.more"));
+  const p1 = plate("I", t("west.list"), t("west.list.sub"), list, more);
+  const c2 = el("div", { class: "cf-wrap" });
+  const p2 = plate("II", t("west.topics"), t("west.topics.sub", { min: fmtInt(data.min) }), c2);
+  const c3 = el("div");
+  const p3 = plate("III", t("west.citing"), t("west.citing.sub"), c3);
+  kids.push(p1, el("div", { class: "section" }, p2), el("div", { class: "section" }, p3),
+    el("p", { class: "syntax" }, t("west.method"), " ", el("a", { href: "method.html#west" }, `${t("nav.method")} →`)));
+  main.replaceChildren(...kids);
+  if (!data.rows.length) { list.append(el("li", { class: "empty" }, t("west.none"))); more.hidden = true; return; }
+
+  let shown = 0;
+  const draw = () => {
+    for (const r of data.rows.slice(shown, shown + 25)) list.append(westRow(r, data, name));
+    shown = Math.min(data.rows.length, shown + 25);
+    more.hidden = shown >= data.rows.length;
+  };
+  more.addEventListener("click", draw);
+  draw();
+  withTable(p1, list, () => simpleTable([t("west.outlet"), t("west.citations"), t("west.cited.by")],
+    data.rows.map((r) => [name(r.id), fmtInt(r.n), Object.entries(r.o).slice(0, 3).map(([o, n]) => `${outlet(o).name} ${fmtInt(n)}`).join(", ")])));
+
+  // outlets × topics: of an outlet's citations, the share counted under each topic
+  const cols = data.all.topics.map(([id]) => id).filter((id) => narrative(id)).slice(0, WEST_COLS);
+  const rows = data.rows.slice(0, WEST_ROWS);
+  const cell = (r, id) => r.topics.find(([k]) => k === id) || [id, 0, null];
+  const max = Math.max(1e-9, ...rows.flatMap((r) => cols.map((id) => cell(r, id)[1] / r.n)));
+  if (cols.length) {
+    c2.replaceChildren(el("div", { class: "cf-scroll" }, el("table", { class: "cf" },
+      el("thead", {}, el("tr", {}, el("th", { scope: "col" }, t("west.outlet")),
+        cols.map((id) => el("th", { scope: "col" }, el("a", { href: `narratives.html#${id}` }, tl(narrative(id).label)))))),
+      el("tbody", {}, rows.map((r) => el("tr", {}, el("th", { scope: "row" }, name(r.id), el("small", {}, ` ${fmtInt(r.n)}`)),
+        cols.map((id) => {
+          const [, k, lift] = cell(r, id);
+          const v = k / r.n, step = v ? Math.max(1, Math.ceil((v / max) * 6)) : 0;
+          const tip = t("west.tip", { k: fmtInt(k), n: fmtInt(r.n), outlet: name(r.id), topic: tl(narrative(id).label) }) +
+            (lift !== null ? ` ${t("west.tip.lift", { x: fmtRatio(lift) })}` : "");
+          return el("td", { class: `cf-cell${k < data.min ? " few" : ""}`, style: { background: `var(--seq-${step})`, color: step >= 4 ? "var(--ink-1)" : "" } },
+            el("span", { title: tip, tabindex: "0", role: "img", "aria-label": tip }, k ? pctOf(v) : "·"));
+        })))))));
+  } else c2.replaceChildren(el("p", { class: "empty" }, "—"));
+
+  const citing = Object.entries(data.citing).filter(([o]) => data.totals[o] >= 50).map(([o, n]) => ({ o, n, share: n / data.totals[o] }))
+    .sort((a, b) => b.share - a.share);
+  barList(c3, citing.map((x) => ({ label: outlet(x.o).name, value: x.share, color: groupVar(outlet(x.o).group),
+    title: `${fmtInt(x.n)} / ${fmtInt(data.totals[x.o])}` })), pctOf);
+  withTable(p3, c3, () => simpleTable([t("col.outlet"), t("west.citations"), t("col.all"), t("col.share")],
+    citing.map((x) => [outlet(x.o).name, fmtInt(x.n), fmtInt(data.totals[x.o]), pctOf(x.share)])));
+}
+
+function westRow(r, data, name) {
+  const top = r.topics.filter(([id]) => narrative(id)).slice(0, 3).map(([id]) => tl(narrative(id).label)).join(", ");
+  const tags = (rows, family) => (rows.filter(([id]) => narrative(id)).length ? el("p", { class: "west-tags" },
+    el("b", {}, `${t(family === "topic" ? "narratives.topics" : "narratives.framings")}: `),
+    rows.filter(([id]) => narrative(id)).map(([id, n, x]) => [el("a", { class: `tag ${family}`, href: `narratives.html#${id}`,
+      title: x === null ? null : t("west.tip.lift", { x: fmtRatio(x) }) }, `${tl(narrative(id).label)} ${fmtInt(n)}`, x >= 1.5 ? ` · ×${fmtRatio(x)}` : ""), " "])) : null);
+  const details = el("details", {},
+    el("summary", {},
+      el("span", { class: "who" }, el("b", { lang: "en" }, name(r.id)), el("small", {}, countryName(data.names[r.id].country))),
+      el("span", { class: "n" }, fmtInt(r.n)),
+      sparkline(r.d, { width: 90, height: 22, label: t("voices.perday") }),
+      el("span", { class: "outs wide" }, top)));
+  details.addEventListener("toggle", () => {
+    if (!details.open || details.children.length > 1) return;
+    details.append(el("div", { class: "voice-more" }, tags(r.topics, "topic"), tags(r.framings, "framing"),
+      r.countries.length ? el("p", { class: "syntax" }, el("b", {}, `${t("west.countries")}: `), r.countries.map(([c, n]) => `${countryName(c)} ${fmtInt(n)}`).join(", ")) : null,
+      el("p", { class: "syntax" }, el("b", {}, `${t("west.cited.by")}: `), Object.entries(r.o).map(([o, n]) => `${outlet(o).name} ${fmtInt(n)}`).join(", ")),
+      el("ul", { class: "articles" }, r.ex.map((x) => articleCard(fromExample(x, x.d), { noTags: true })))));
+  });
+  return el("li", {}, details);
+}
+
 // ── Tags ────────────────────────────────────────────────────────────────────
 async function renderTags() {
   const data = await getJSON(`analysis/tags/${state.w}.json`);
@@ -585,7 +660,7 @@ async function renderRewrites() {
 }
 
 // ── routing ─────────────────────────────────────────────────────────────────
-const RENDER = { voices: renderVoices, sources: renderSources, stories: renderStories, countries: renderCountries, tags: renderTags, rewrites: renderRewrites };
+const RENDER = { voices: renderVoices, sources: renderSources, stories: renderStories, countries: renderCountries, west: renderWest, tags: renderTags, rewrites: renderRewrites };
 function route() {
   renderTabs();
   const k = tab();

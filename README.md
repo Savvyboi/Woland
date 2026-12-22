@@ -15,16 +15,17 @@ The website has seven chapters (and an interface in English, Finnish and Swedish
 | II | **Narratives** — *There Were Doings at Griboyedov's* | one framing or topic over time, on completed days: overall (with the articles and outlets behind every share), by type of outlet, at home vs. abroad, by outlet, outlet × day heatmap (not collected ≠ no articles), optionally only the outlets collected every day; recent examples, the exact patterns and how many of a sample of matches fit the definition |
 | III | **Archive** — *Manuscripts Don't Burn* | full-text search over every headline and lead (all word forms; English queries also hit the machine translations of Russian headlines and leads, and either spelling of place names), active filters as chips, timeline, per-outlet counts, CSV export |
 | IV | **Outlets** — *Satan's Great Ball* | the 23 outlets: owner, language, EU-blocking status, how Woland reads them, what is known about gaps, headline-only records, what they lean on, collection day by day, the log of collection runs |
-| V | **Analysis** — *Sturgeon of the Second Freshness* | over the last 7 or 30 completed days, or all of them: who the headlines quote (people, institutions, unnamed "experts", other outlets) and with which verb; how much each outlet leans on unnamed sources, and which outlets pass on Telegram channels and hardline outlets; the stories that four or more outlets ran on the same day, who ran each first and how long the others took; the countries named, on a map; the outlets' own tags and sections |
-| V | **Analysis** — *Sturgeon of the Second Freshness* | over the last 7 or 30 completed days, or all of them: who the headlines quote (people, institutions, unnamed "experts", other outlets) and with which verb; the stories that four or more outlets ran on the same day, who ran each first and how long the others took; the countries named, on a map; the outlets' own tags and sections |
-| VI | **Week** — *News from Yalta* | each completed Monday-to-Sunday week: the framings and topics that rose or fell against the four weeks before, the words that rose most, the stories the most outlets ran, who was quoted and which countries were named, how the outlets writing for readers abroad differ from those writing at home, what was not collected; and the Atom feeds that let readers follow Woland in a feed reader |
-| V | **Analysis** — *Sturgeon of the Second Freshness* | over the last 7 or 30 completed days, or all of them: who the headlines quote (people, institutions, unnamed "experts", other outlets) and with which verb; the stories that four or more outlets ran on the same day, who ran each first and how long the others took; the countries named, on a map, and crossed with the framings (with a Nordic and Baltic preset); the outlets' own tags and sections |
-| VI | **Week** — *News from Yalta* | each completed Monday-to-Sunday week: the framings and topics that rose or fell against the four weeks before, the words that rose most, the stories the most outlets ran, who was quoted and which countries were named, what was not collected; and the Atom feeds that let readers follow Woland in a feed reader |
+| V | **Analysis** — *Sturgeon of the Second Freshness* | over the last 7 or 30 completed days, or all of them: who the headlines quote (people, institutions, unnamed "experts", other outlets) and with which verb; how much each outlet leans on unnamed sources, and which outlets pass on Telegram channels and hardline outlets; which Western outlets Russian headlines cite, on what and with which framings; the stories that four or more outlets ran on the same day, who ran each first and how long the others took; the countries named, on a map, and crossed with the framings (with a Nordic and Baltic preset); the outlets' own tags and sections |
+| VI | **Week** — *News from Yalta* | each completed Monday-to-Sunday week: the framings and topics that rose or fell against the four weeks before, the words that rose most, the stories the most outlets ran, who was quoted and which countries were named, how the outlets writing for readers abroad differ from those writing at home, what was not collected; the alerts (framings and countries far above usual on one day); and the Atom feeds that let readers follow Woland in a feed reader |
+| ❦ | **Stories** — *The Thread of the Story* (`story.html`) | the same story followed across days: when it began, which outlets picked it up and when, its framings day by day, and one headline for each day |
+| ❦ | **People** — *Persons of the Play* (`person.html`) | the people Russian headlines name most: how much each is named, the verbs that introduce their words, which outlets quote them, and the framings and topics around them |
+| ❦ | **Reading list** — *The Manuscript Drawer* (`reading.html`) | articles the reader saved anywhere on the site, with notes, in one or more lists; exported with citations as Markdown, CSV or BibTeX. Kept in the reader's own browser and sent nowhere |
 | ❦ | **Method** — *Epilogue* | methodology, limitations, citation, data access, legal notes, the full lexicon |
 
 **Feeds.** Every framing and topic, outlet, country named, the Nordic and Baltic countries together (`feeds/region/nordic-baltic.xml`) and saved search (`config/feeds.yaml`) has an Atom feed
 (`feeds/<kind>/<id>.xml` on the site) of its newest 40 articles of the last seven days, with English machine
-translations and a link to the Internet Archive's copy; the weekly brief has one too (`feeds/brief.xml`). Every feed
+translations and a link to the Internet Archive's copy; the weekly brief has one too (`feeds/brief.xml`), and so do the
+alerts (`feeds/alerts.xml`), which posts only when a framing or a country rises far above its usual level. Every feed
 link opens a feed builder (`site/assets/js/feeds.js`) that shows and copies a feed's address and offers OPML lists
 (`feeds/opml/<group>.opml`: every feed, all framings, topics, outlets, each outlet group, countries, the Nordic
 and Baltic countries, saved searches) to subscribe to a whole group at once; `data/feeds.json` catalogues them.
@@ -127,6 +128,18 @@ run comes at all. Without the secret nothing is sent.
   "Лавров заявил…", "… – Lavrov") and sorted with pymorphy3; stories grouped by tf-idf similarity of each day's
   English headlines and leads (machine translations for Russian ones); countries from a word list matched in every
   grammatical form; the outlets' own tags as stored. Computed at build time for the Analysis page.
+* **Stories across days** (`woland/storylines.py`) — each day's groups of similar headlines are joined to the
+  running story they share enough distinctive words with, allowing up to three days' silence. A story gets a page
+  after 3 days and 30 articles; ones made of near-identical daily reports (shoot-down counts, airport closures)
+  are marked as routine. Joining is by words, so a story can break in two or run on as a recurring subject.
+* **People and the Western press** (`woland/people.py`, `config/people.yaml`; `woland/western.py`,
+  `config/western_press.yaml`) — kept lists of the names and spellings that count. A person is *quoted* only where
+  the headline names them as the speaker; a Western outlet is *cited* only where the headline gives it as the source.
+* **Events** (`config/events.yaml`, `woland/events.py`) — a short list of dated events, each with a source, marked
+  on the charts so that a peak can be read against what happened. It explains nothing by itself.
+* **Alerts** (`woland/alerts.py`) — a framing at twice, or a country at three times, what its share of the 28 days
+  before would give, with a minimum number of articles and well beyond chance; then silent for a week unless it
+  doubles again. Only completed days raise alerts.
 * **The site** (`site/`, `woland/build.py`) — plain HTML, CSS and JavaScript modules; no framework, no build
   tool. Search runs in the browser against a static inverted index sharded by month and by word, so only a
   few small gzip files are downloaded per query. Unchanged months are cached between builds, and within the last two months unchanged days, so the nightly build works out only the week it collected again.
@@ -171,6 +184,8 @@ WOLAND_LIVE=1 .venv/bin/python -m pytest -m live -q # also read every outlet for
   (word forms, `*`, `-`, `OR`, filters, English queries over corrected translations and either spelling, unique
   BibTeX keys, record ids), checks completed days and coverage codes; checks that every interface string exists in
   English, Finnish and Swedish and that every JavaScript module parses
+* `tests/test_storylines.py`, `test_people_and_west.py`, `test_alerts_and_events.py` — joining stories across days,
+  who counts as quoted or cited, when an alert is raised, and that the kept lists are well-formed
 * `tests/test_data.py` — every record in `data/` is well-formed, filed under the right day and outlet, and unique
 * `tests/test_merge.py` — the merge driver for data files, down to a real `git rebase` of two runs that wrote the
   same day file, coverage and URL index
@@ -197,6 +212,10 @@ own situation.
   the right English. Applied at the next build; check with `python -m woland mtcheck`.
 * **Countries** — `config/countries.yaml`: the words that count as naming each country on the Analysis page
   (names, adjectives, peoples, capitals), with the case rules explained at its top. Applied at the next build.
+* **People** and **Western press** — `config/people.yaml`, `config/western_press.yaml`: who has a page and which
+  outlets count as Western, with every spelling. Applied at the next build.
+* **Events** — `config/events.yaml`: date, kind, wording in English, Finnish and Swedish, and a source. Keep it
+  short; add an event when it is plainly large enough to move the charts.
 * **Outlet notes** — the optional `note` of an outlet in `config/outlets.yaml` (in English, Finnish and Swedish)
   is shown on the Outlets page: what readers should know about its coverage.
 * **Start date** — `WOLAND_START` (default `2026-09-01`).

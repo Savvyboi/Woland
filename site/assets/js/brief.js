@@ -44,6 +44,30 @@ function framings(b) {
     el("p", { class: "syntax" }, t("brief.patterns"), " ", el("a", { href: "method.html#matching" }, `${t("nav.method")} →`)));
 }
 
+/** Days of the week on which a framing or a country rose well above usual (woland/alerts.py). On the newest
+ *  week, those of the days since are listed too. */
+function alertsOf(b, data, newest) {
+  const link = el("p", {}, el("a", { href: "feeds/alerts.xml", type: "application/atom+xml" }, t("alerts.feed")), " ", el("small", {}, t("alerts.feed.hint")));
+  const note = el("p", { class: "syntax" }, data ? t("alerts.rule", { x: fmtRatio(data.rules.framing.ratio), n: fmtInt(data.rules.framing.min_n),
+    cx: fmtRatio(data.rules.country.ratio), cn: fmtInt(data.rules.country.min_n), days: fmtInt(data.base_days) }) : "",
+    " ", el("a", { href: "method.html#alerts" }, `${t("nav.method")} →`));
+  const rows = (data?.alerts || []).filter((a) => a.day >= b.from && (newest || a.day <= b.to));
+  const row = (a) => {
+    const name = a.kind === "country" ? regionName(a.key, data.names[a.key]) : tl(narrative(a.key)?.label) || a.key;
+    const day = { from: a.day, to: a.day };
+    return el("li", {},
+      el("a", { class: `tag ${a.kind === "country" ? "topic" : "framing"}`, href: archiveSearch(a.kind === "country" ? { c: a.key, ...day } : { k: a.key, ...day }) }, name), " ",
+      el("span", { class: "delta up" }, a.x ? `×${fmtRatio(a.x)}` : `▲ ${t("today.new")}`), " ",
+      el("small", {}, t("alerts.n", { day: fmtDayShort(a.day), n: fmtInt(a.n), usual: fmtInt(a.usual) })),
+      a.ex[0] ? el("div", { class: "ex" }, el("span", { class: "outlet" }, outlet(a.ex[0].o).name), " ", headline(a.ex[0]), " ", translation(a.ex[0]),
+        a.story ? [" ", el("a", { href: `story.html?id=${a.story}` }, `${t("stories.line")} →`)] : null) : null);
+  };
+  return section("alerts", t("alerts.title"), t("alerts.hint"),
+    rows.length ? el("ul", { class: "brief-list" }, rows.slice(0, 12).map(row)) : el("p", { class: "empty" }, t("alerts.none")),
+    rows.length > 12 ? el("details", {}, el("summary", {}, t("alerts.more", { n: fmtInt(rows.length - 12) })), el("ul", { class: "brief-list" }, rows.slice(12).map(row))) : null,
+    link, note);
+}
+
 function events(b) {
   if (!b.events.length) return null;
   return section("events", t("brief.events"), t("brief.events.hint"), el("ol", { class: "brief-list" }, b.events.map((e) =>
@@ -60,7 +84,8 @@ function stories(b) {
       headline(s.first), " ", translation(s.first),
       el("div", { class: "ex" }, el("small", {},
         t("brief.stories.n", { n: fmtInt(s.n), first: outlet(s.first.o).name, time: s.first.p || "", day: fmtDayShort(s.d) }), " ",
-        el("a", { href: `analysis.html?d=${s.d}#stories` }, `${t("brief.stories.more")} →`)))))));
+        el("a", { href: `analysis.html?d=${s.d}#stories` }, `${t("brief.stories.more")} →`)))))),
+    el("p", { class: "syntax" }, el("a", { href: "story.html" }, `${t("brief.stories.lines")} →`)));
 }
 
 function speakers(b) {
@@ -152,6 +177,7 @@ function follow(feeds) {
   return section("follow", t("brief.follow"), null,
     el("p", {}, t("brief.follow.about", { days: fmtInt((feeds?.days || []).length || 7), n: fmtInt(feeds?.entries || 40) })),
     el("p", {}, link("feeds/brief.xml", t("brief.follow.brief")), " ", el("small", {}, t("brief.follow.brief.hint"))),
+    el("p", {}, link("feeds/alerts.xml", t("alerts.feed")), " ", el("small", {}, t("alerts.feed.hint"))),
     feeds ? el("p", {}, feedButton(() => null, t("feeds.button.all"))) : null,
     feeds ? [
       group(t("narratives.framings"), fam("framing")),
@@ -172,7 +198,7 @@ function regionName(code, fallback) {
   } catch (_) { return fallback; }
 }
 
-function render(index, b, feeds, trend) {
+function render(index, b, feeds, trend, alerts) {
   const pick = el("select", { id: "week", "aria-label": t("brief.week") },
     index.map((w) => el("option", { value: w.week, selected: w.week === b.week }, `${w.week.replace("-W", " · ")} — ${fmtDayShort(w.from)} – ${fmtDayShort(w.to)}`)));
   pick.addEventListener("change", () => {
@@ -187,22 +213,22 @@ function render(index, b, feeds, trend) {
   root.replaceChildren(
     el("div", { class: "brief-head" }, el("label", { class: "field" }, t("brief.week"), pick),
       el("h2", { class: "brief-title" }, weekSpan(b)), el("p", { class: "lede" }, ...lede)),
-    framings(b), events(b), stories(b), speakers(b), countries(b), abroad(b, trend), collected(b), follow(feeds));
+    framings(b), alertsOf(b, alerts, b.week === index[0].week), events(b), stories(b), speakers(b), countries(b), abroad(b, trend), collected(b), follow(feeds));
 }
 
 async function start() {
   try {
     await loadMeta();
     fillFooter();
-    const [index, feeds, trend] = await Promise.all([getJSON("brief/index.json").catch(() => []), getJSON("feeds.json").catch(() => null),
-      getJSON("divergence.json").catch(() => null)]);
+    const [index, feeds, trend, alerts] = await Promise.all([getJSON("brief/index.json").catch(() => []), getJSON("feeds.json").catch(() => null),
+      getJSON("divergence.json").catch(() => null), getJSON("alerts.json").catch(() => null)]);
     if (!index.length) {
       root.replaceChildren(el("p", { class: "empty" }, t("brief.none")), follow(feeds));
       return;
     }
     const want = new URLSearchParams(location.search).get("w");
     const week = index.find((w) => w.week === want) || index[0];
-    render(index, await getJSON(`brief/${week.week}.json`), feeds, trend);
+    render(index, await getJSON(`brief/${week.week}.json`), feeds, trend, alerts);
   } catch (e) {
     showError(root, e);
   }
