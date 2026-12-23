@@ -30,8 +30,11 @@ Open work for future sessions, most urgent first. State of the archive when this
 - [ ] **Komsomolskaya Pravda shows GitHub a bot check since 8 December 2026** (also on 5 December): every address,
       robots.txt included, answers 200 with a spinner and a script (read from GitHub on 22 December). Woland took
       it for an empty sitemap, so two weeks without KP went unreported; now it is reported ("bot check"). No way
-      round it is tried (ground rules). To decide (the user): read KP from the Internet Archive's copies, as
-      Tsargrad and Sputnik are; the walk through its ids needs another starting point than its live sitemap.
+      round it is tried (ground rules). Reading the Internet Archive's copies instead (agreed by the user on 23
+      December) was tried from GitHub that night and gives nothing: its index lists 33 KP news items captured
+      from 8 to 22 December (22 on the 14th), and none of the 18 copies opened was an article (KP's CAPTCHA page,
+      its bot check, or no copy); a copy of 6 December was a normal page. So the Archive is shut out as well.
+      Check again now and then whether KP, or the Archive's new copies, answer with articles.
 - [ ] The weekly outlet check failed nearly every week because Sputnik never answers. Since 22 December 2026 outlets
       marked `known_unreachable` (Sputnik, KP) are tried and listed but do not fail it: a failure is news again.
       Take the mark off when one answers.
