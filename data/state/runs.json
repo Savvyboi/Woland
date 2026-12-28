@@ -12980,152 +12980,6 @@
   "seconds": 5406
  },
  {
-  "at": "2026-12-17T13:28:23Z",
-  "lexicon": "6ffff3b0",
-  "mode": "poll",
-  "outlets": {
-   "kremlin": {
-    "aborted": "",
-    "errors": [],
-    "new": 1,
-    "range": [
-     "2026-12-16",
-     "2026-12-17"
-    ],
-    "requests": 1,
-    "seconds": 6.5,
-    "stats": {
-     "known": 5,
-     "not_article": 14,
-     "stored": 1,
-     "to_fetch": 1
-    },
-    "translated": 1
-   },
-   "kremlin-en": {
-    "aborted": "",
-    "errors": [],
-    "new": 0,
-    "range": [
-     "2026-12-16",
-     "2026-12-17"
-    ],
-    "requests": 1,
-    "seconds": 2.4,
-    "stats": {
-     "known": 4,
-     "not_article": 5,
-     "to_fetch": 0
-    },
-    "translated": 0
-   },
-   "regnum": {
-    "aborted": "",
-    "errors": [],
-    "new": 81,
-    "range": [
-     "2026-12-16",
-     "2026-12-17"
-    ],
-    "requests": 1,
-    "rewritten": 2,
-    "seconds": 6.4,
-    "stats": {
-     "known": 138,
-     "not_article": 1,
-     "stored": 81,
-     "to_fetch": 81
-    },
-    "translated": 81
-   },
-   "rg": {
-    "aborted": "",
-    "errors": [],
-    "new": 97,
-    "range": [
-     "2026-12-16",
-     "2026-12-17"
-    ],
-    "requests": 98,
-    "rolled_over": [
-     "https://rg.ru/xml/index.xml"
-    ],
-    "seconds": 102.7,
-    "stats": {
-     "not_article": 3,
-     "stored": 97,
-     "to_fetch": 97
-    },
-    "translated": 97
-   },
-   "tass": {
-    "aborted": "",
-    "errors": [
-     "rss: https://tass.ru/rss/yandex.xml: bot check"
-    ],
-    "new": 497,
-    "range": [
-     "2026-12-16",
-     "2026-12-17"
-    ],
-    "requests": 9,
-    "rewritten": 2,
-    "rolled_over": [
-     "https://tass.ru/rss/v2.xml",
-     "https://tass.ru/rss/v2.xml?sections=MjI%3D",
-     "https://tass.ru/rss/v2.xml?sections=MjQ%3D",
-     "https://tass.ru/rss/v2.xml?sections=MjU%3D"
-    ],
-    "seconds": 26.7,
-    "stats": {
-     "known": 134,
-     "stored": 497,
-     "to_fetch": 497
-    },
-    "translated": 497
-   },
-   "tass-en": {
-    "aborted": "",
-    "errors": [],
-    "new": 69,
-    "range": [
-     "2026-12-16",
-     "2026-12-17"
-    ],
-    "requests": 70,
-    "seconds": 52.0,
-    "stats": {
-     "known": 31,
-     "stored": 69,
-     "to_fetch": 69
-    },
-    "translated": 0
-   },
-   "zvezda": {
-    "aborted": "",
-    "errors": [],
-    "new": 39,
-    "range": [
-     "2026-12-16",
-     "2026-12-17"
-    ],
-    "requests": 41,
-    "rewritten": 2,
-    "rolled_over": [
-     "https://tvzvezda.ru/export/rss.xml"
-    ],
-    "seconds": 33.2,
-    "stats": {
-     "known": 61,
-     "stored": 39,
-     "to_fetch": 39
-    },
-    "translated": 39
-   }
-  },
-  "seconds": 103
- },
- {
   "at": "2026-12-17T18:38:20Z",
   "lexicon": "6ffff3b0",
   "mode": "poll",
@@ -23840,5 +23694,135 @@
    }
   },
   "seconds": 55
+ },
+ {
+  "at": "2026-12-28T00:02:06Z",
+  "lexicon": "6ffff3b0",
+  "mode": "poll",
+  "outlets": {
+   "kremlin": {
+    "aborted": "",
+    "errors": [],
+    "new": 0,
+    "range": [
+     "2026-12-27",
+     "2026-12-28"
+    ],
+    "requests": 1,
+    "seconds": 4.0,
+    "stats": {
+     "known": 2,
+     "to_fetch": 0
+    },
+    "translated": 0
+   },
+   "kremlin-en": {
+    "aborted": "",
+    "errors": [],
+    "new": 0,
+    "range": [
+     "2026-12-27",
+     "2026-12-28"
+    ],
+    "requests": 1,
+    "seconds": 2.8,
+    "stats": {
+     "known": 1,
+     "to_fetch": 0
+    },
+    "translated": 0
+   },
+   "regnum": {
+    "aborted": "",
+    "errors": [],
+    "new": 16,
+    "range": [
+     "2026-12-27",
+     "2026-12-28"
+    ],
+    "requests": 1,
+    "seconds": 3.8,
+    "stats": {
+     "known": 147,
+     "stored": 16,
+     "to_fetch": 16
+    },
+    "translated": 16
+   },
+   "rg": {
+    "aborted": "",
+    "errors": [],
+    "new": 26,
+    "range": [
+     "2026-12-27",
+     "2026-12-28"
+    ],
+    "requests": 27,
+    "seconds": 28.9,
+    "stats": {
+     "known": 71,
+     "not_article": 3,
+     "stored": 26,
+     "to_fetch": 26
+    },
+    "translated": 26
+   },
+   "tass": {
+    "aborted": "",
+    "errors": [
+     "rss: https://tass.ru/rss/yandex.xml: bot check"
+    ],
+    "filled": 1,
+    "new": 73,
+    "range": [
+     "2026-12-27",
+     "2026-12-28"
+    ],
+    "requests": 9,
+    "rewritten": 1,
+    "seconds": 16.8,
+    "stats": {
+     "known": 412,
+     "stored": 73,
+     "to_fetch": 73
+    },
+    "translated": 73
+   },
+   "tass-en": {
+    "aborted": "",
+    "errors": [],
+    "new": 5,
+    "range": [
+     "2026-12-27",
+     "2026-12-28"
+    ],
+    "requests": 6,
+    "seconds": 4.2,
+    "stats": {
+     "known": 43,
+     "stored": 5,
+     "to_fetch": 5
+    },
+    "translated": 0
+   },
+   "zvezda": {
+    "aborted": "",
+    "errors": [],
+    "new": 20,
+    "range": [
+     "2026-12-27",
+     "2026-12-28"
+    ],
+    "requests": 22,
+    "seconds": 14.0,
+    "stats": {
+     "known": 80,
+     "stored": 20,
+     "to_fetch": 20
+    },
+    "translated": 20
+   }
+  },
+  "seconds": 30
  }
 ]
