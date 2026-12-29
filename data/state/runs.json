@@ -12965,141 +12965,6 @@
   "seconds": 5412
  },
  {
-  "at": "2026-12-18T08:21:40Z",
-  "lexicon": "6ffff3b0",
-  "mode": "poll",
-  "outlets": {
-   "kremlin": {
-    "aborted": "",
-    "errors": [],
-    "new": 0,
-    "range": [
-     "2026-12-17",
-     "2026-12-18"
-    ],
-    "requests": 1,
-    "seconds": 4.3,
-    "stats": {
-     "known": 8,
-     "to_fetch": 0
-    },
-    "translated": 0
-   },
-   "kremlin-en": {
-    "aborted": "",
-    "errors": [],
-    "new": 0,
-    "range": [
-     "2026-12-17",
-     "2026-12-18"
-    ],
-    "requests": 1,
-    "seconds": 2.9,
-    "stats": {
-     "known": 4,
-     "to_fetch": 0
-    },
-    "translated": 0
-   },
-   "regnum": {
-    "aborted": "",
-    "errors": [],
-    "new": 15,
-    "range": [
-     "2026-12-17",
-     "2026-12-18"
-    ],
-    "requests": 1,
-    "rewritten": 1,
-    "seconds": 4.3,
-    "stats": {
-     "known": 194,
-     "not_article": 3,
-     "stored": 15,
-     "to_fetch": 15
-    },
-    "translated": 15
-   },
-   "rg": {
-    "aborted": "",
-    "errors": [],
-    "new": 61,
-    "range": [
-     "2026-12-17",
-     "2026-12-18"
-    ],
-    "requests": 62,
-    "seconds": 65.4,
-    "stats": {
-     "known": 36,
-     "not_article": 3,
-     "stored": 61,
-     "to_fetch": 61
-    },
-    "translated": 61
-   },
-   "tass": {
-    "aborted": "",
-    "errors": [
-     "rss: https://tass.ru/rss/yandex.xml: bot check"
-    ],
-    "filled": 4,
-    "new": 106,
-    "range": [
-     "2026-12-17",
-     "2026-12-18"
-    ],
-    "requests": 9,
-    "rewritten": 7,
-    "rolled_over": [
-     "https://tass.ru/rss/v2.xml"
-    ],
-    "seconds": 19.0,
-    "stats": {
-     "known": 513,
-     "stored": 106,
-     "to_fetch": 106
-    },
-    "translated": 106
-   },
-   "tass-en": {
-    "aborted": "",
-    "errors": [],
-    "new": 10,
-    "range": [
-     "2026-12-17",
-     "2026-12-18"
-    ],
-    "requests": 11,
-    "seconds": 9.6,
-    "stats": {
-     "known": 90,
-     "stored": 10,
-     "to_fetch": 10
-    },
-    "translated": 0
-   },
-   "zvezda": {
-    "aborted": "",
-    "errors": [],
-    "new": 9,
-    "range": [
-     "2026-12-17",
-     "2026-12-18"
-    ],
-    "requests": 11,
-    "seconds": 8.8,
-    "stats": {
-     "known": 91,
-     "stored": 9,
-     "to_fetch": 9
-    },
-    "translated": 9
-   }
-  },
-  "seconds": 66
- },
- {
   "at": "2026-12-18T14:04:57Z",
   "lexicon": "6ffff3b0",
   "mode": "poll",
@@ -23829,5 +23694,140 @@
    }
   },
   "seconds": 109
+ },
+ {
+  "at": "2026-12-29T07:45:34Z",
+  "lexicon": "6ffff3b0",
+  "mode": "poll",
+  "outlets": {
+   "kremlin": {
+    "aborted": "",
+    "errors": [],
+    "new": 0,
+    "range": [
+     "2026-12-28",
+     "2026-12-29"
+    ],
+    "requests": 1,
+    "seconds": 2.8,
+    "stats": {
+     "known": 3,
+     "not_article": 7,
+     "to_fetch": 0
+    },
+    "translated": 0
+   },
+   "kremlin-en": {
+    "aborted": "",
+    "errors": [],
+    "new": 0,
+    "range": [
+     "2026-12-28",
+     "2026-12-29"
+    ],
+    "requests": 1,
+    "seconds": 2.6,
+    "stats": {
+     "known": 2,
+     "to_fetch": 0
+    },
+    "translated": 0
+   },
+   "regnum": {
+    "aborted": "",
+    "errors": [],
+    "new": 42,
+    "range": [
+     "2026-12-28",
+     "2026-12-29"
+    ],
+    "requests": 1,
+    "rewritten": 1,
+    "seconds": 5.9,
+    "stats": {
+     "known": 184,
+     "stored": 42,
+     "to_fetch": 42
+    },
+    "translated": 42
+   },
+   "rg": {
+    "aborted": "",
+    "errors": [],
+    "new": 98,
+    "range": [
+     "2026-12-28",
+     "2026-12-29"
+    ],
+    "requests": 99,
+    "rolled_over": [
+     "https://rg.ru/xml/index.xml"
+    ],
+    "seconds": 107.8,
+    "stats": {
+     "not_article": 2,
+     "stored": 98,
+     "to_fetch": 98
+    },
+    "translated": 98
+   },
+   "tass": {
+    "aborted": "no connection to tass.ru",
+    "errors": [
+     "rss: https://tass.ru/rss/yandex.xml: ConnectTimeout: HTTPSConnectionPool(host='tass.ru', port=443): Max retries exceeded with url: /rss/yandex.xml (Caused by ConnectTimeoutError(<HTTPSConnection(host='tass.ru', port=443) at 0x7f5704415a30>, 'Connection to tass.ru timed out. (connect timeout=15)')); https://tass.ru/rss/v2.xml?sections=MjE3Ng%3D%3D: NoConnection: tass.ru did not answer the last 3 connection attempts; left alone for a while; https://tass.ru/rss/v2.xml?sections=MjI%3D: NoConnection: tass.ru did not answer the last 3 connection attempts; left alone for a while; https://tass.ru/rss/v2.xml?sections=MjM%3D: NoConnection: tass.ru did not answer the last 3 connection attempts; left alone for a while; https://tass.ru/rss/v2.xml?sections=MjQ%3D: NoConnection: tass.ru did not answer the last 3 connection attempts; left alone for a while; https://tass.ru/rss/v2.xml?sections=MjU%3D: NoConnection: tass.ru did not answer the last 3 connection attempts; left alone for a while; https://tass.ru/rss/v2.xml?sections=Mjc%3D: NoConnection: tass.ru did not answer the last 3 connection attempts; left alone for a while; https://tass.ru/rss/v2.xml?sections=Mjg%3D: NoConnection: tass.ru did not answer the last 3 connection attempts; left alone for a while; https://tass.ru/rss/v2.xml: NoConnection: tass.ru did not answer the last 3 connection attempts; left alone for a while"
+    ],
+    "new": 0,
+    "range": [
+     "2026-12-28",
+     "2026-12-29"
+    ],
+    "requests": 1,
+    "seconds": 209.8,
+    "stats": {
+     "to_fetch": 0
+    },
+    "translated": 0
+   },
+   "tass-en": {
+    "aborted": "no connection to tass.com",
+    "errors": [
+     "rss: https://tass.com/rss/v2.xml: ConnectTimeout: HTTPSConnectionPool(host='tass.com', port=443): Max retries exceeded with url: /rss/v2.xml (Caused by ConnectTimeoutError(<HTTPSConnection(host='tass.com', port=443) at 0x7f5704414980>, 'Connection to tass.com timed out. (connect timeout=15)'))"
+    ],
+    "new": 0,
+    "range": [
+     "2026-12-28",
+     "2026-12-29"
+    ],
+    "requests": 1,
+    "seconds": 139.7,
+    "stats": {
+     "to_fetch": 0
+    },
+    "translated": 0
+   },
+   "zvezda": {
+    "aborted": "",
+    "errors": [],
+    "new": 31,
+    "range": [
+     "2026-12-28",
+     "2026-12-29"
+    ],
+    "requests": 33,
+    "rewritten": 6,
+    "rolled_over": [
+     "https://tvzvezda.ru/export/rss.xml"
+    ],
+    "seconds": 28.1,
+    "stats": {
+     "known": 68,
+     "skipped": 1,
+     "stored": 31,
+     "to_fetch": 31
+    },
+    "translated": 31
+   }
+  },
+  "seconds": 211
  }
 ]
